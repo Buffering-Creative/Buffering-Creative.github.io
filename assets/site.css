@@ -118,3 +118,62 @@ nav a:hover, nav a[aria-current] { color: var(--text); text-decoration: underlin
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; }
 }
+
+/* REIN product identity uses the studio layout with a cyan accent. */
+.rein-accent { color: #50d9ee; }
+.projects-intro { padding-bottom: clamp(36px, 5vw, 65px); }
+.projects-intro > h2 { font-size: clamp(2.3rem, 5vw, 4.5rem); letter-spacing: -.055em; margin: 14px 0 30px; }
+.rein-feature { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); overflow: hidden; border: 1px solid var(--line); background: var(--panel); align-items: center; }
+.rein-feature-image { display: block; align-self: stretch; background: #0b1017; display: grid; place-items: center; }
+.rein-feature-image img { width: 100%; height: auto; }
+.rein-feature-copy { padding: clamp(25px, 3.2vw, 48px); }
+.rein-feature-copy .status { margin-top: 14px; }
+.rein-feature-copy .subtitle { margin-bottom: 16px; }
+.rein-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 20px; }
+.rein-tags span { border: 1px solid #315261; color: #85d8e6; padding: 5px 10px; font: 500 .75rem/1.4 var(--mono); }
+.rein-button { background: #47d2e9; color: #06141c; }
+.rein-button:hover { background: #a3f0f7; }
+.aetherium-section { padding-top: clamp(30px, 4vw, 50px); border-top: 1px solid var(--line); }
+.rein-page { --accent: #50d9ee; }
+.rein-hero { padding-block: clamp(35px,6vw,78px); background: radial-gradient(ellipse at 75% 0%, #162a35 0, transparent 60%); border-bottom: 1px solid var(--line); }
+.rein-head { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: end; margin-block: 24px; }
+.rein-head h1 { font-size: clamp(4rem,11vw,8.5rem); line-height: .84; letter-spacing: -.065em; }
+.rein-head .subtitle { margin-top: 18px; }
+.rein-head .lede { max-width: 52ch; }
+.rein-banner { border: 1px solid var(--line); width: 100%; height: auto; }
+.rein-head .status { margin-bottom: 14px; }
+.rein-section-heading { max-width: 72ch; margin-bottom: 28px; }
+.rein-section-heading h2 { font-size: clamp(2rem,4.3vw,3.7rem); letter-spacing: -.055em; margin: 12px 0 15px; }
+.rein-pipeline { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 10px; counter-reset: stage; list-style: none; padding: 0; margin: 0; }
+.rein-pipeline li { position: relative; min-width: 0; padding: 19px 12px; border: 1px solid var(--line); border-top: 2px solid var(--accent); background: var(--panel); counter-increment: stage; }
+.rein-pipeline li::before { content: "0" counter(stage); display: block; color: var(--accent); font: 500 .75rem/1.4 var(--mono); margin-bottom: 10px; }
+.rein-pipeline strong { font-size: .92rem; display: block; line-height: 1.3; }
+.rein-pipeline p { margin-top: 8px; font-size: .8rem; }
+.rein-arch-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; margin-top: 30px; }
+.rein-arch { background: #101823; border: 1px solid var(--line); padding: clamp(20px,3vw,32px); }
+.rein-arch h3 { font-size: clamp(1.7rem,3vw,2.6rem); letter-spacing: -.055em; color: var(--accent); margin-bottom: 6px; }
+.rein-arch .arch-name { font-size: 1rem; font-weight: 600; color: var(--text); margin-bottom: 14px; }
+.rein-arch p + p { margin-top: 10px; }
+.rein-measurements { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 15px; margin-block: 28px 16px; }
+.rein-metric { background: #101823; border: 1px solid var(--line); border-top: 2px solid var(--accent); padding: clamp(18px,3vw,30px); }
+.rein-metric strong { font-size: clamp(1.9rem,4.5vw,3.7rem); letter-spacing: -.05em; line-height: 1; display: block; margin-bottom: 10px; }
+.rein-metric h3 { font: 600 .86rem/1.4 var(--mono); color: var(--accent); }
+.rein-metric p { margin-top: 6px; font-size: .85rem; }
+.rein-gallery { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px; }
+.rein-gallery figure { margin: 0; min-width: 0; border: 1px solid var(--line); background: var(--panel); }
+.rein-gallery figure:first-child { grid-column: 1/-1; }
+.rein-gallery img { width: 100%; height: auto; }
+.rein-gallery figcaption { padding: 16px 20px; font-size: .92rem; color: var(--muted); }
+.rein-gallery figcaption strong { display: block; color: var(--text); margin-bottom: 4px; }
+.rein-details { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.rein-details article { border-top: 1px solid var(--line); padding-block: 22px; }
+.rein-details h3 { font-size: 1.25rem; margin-bottom: 15px; }
+.rein-details ul { padding-left: 1.25em; color: var(--muted); margin: 0; }
+.rein-details li + li { margin-top: 7px; }
+.rein-callout { border-top: 1px solid var(--line); background: #101823; }
+.rein-callout h2 { font-size: clamp(2rem,4vw,3rem); letter-spacing: -.045em; margin: 14px 0; }
+.rein-callout p { max-width: 65ch; }
+.rein-doc-link { border-top: 1px solid var(--line); margin-top: 38px; padding-top: 30px; }
+@media (max-width: 1040px) { .rein-pipeline { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+@media (max-width: 760px) { .rein-feature,.rein-head,.rein-arch-grid,.rein-details,.rein-gallery { grid-template-columns: 1fr; } .rein-feature-image { align-self: auto; } .rein-measurements { grid-template-columns: repeat(2,minmax(0,1fr)); } .rein-gallery figure:first-child { grid-column: auto; } }
+@media (max-width: 480px) { .rein-pipeline { grid-template-columns: repeat(2,minmax(0,1fr)); } .rein-measurements { grid-template-columns: 1fr; } .rein-head h1 { font-size: 4.5rem; } .rein-feature-copy .button { gap: 10px; } }
