@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>REIN — Precision in Motion | Buffering Creative</title>
-  <meta name="description" content="REIN is a native C++ movement framework for Unreal Engine 5.9: temporal execution, adaptive cancellation, and population-aware scheduling. Explore the architecture and real in-engine showcase.">
+  <meta name="description" content="REIN v0.2 Beta is a native C++ and Blueprint movement framework for Unreal Engine 5.9. Responsive action gameplay, entity-native movement, and population-aware execution.">
   <meta name="theme-color" content="#0b0f16">
   <link rel="canonical" href="https://buffering-creative.github.io/rein/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Buffering Creative">
   <meta property="og:title" content="REIN — Precision in Motion">
-  <meta property="og:description" content="Advanced character movement framework. Four architectures. One authoritative movement pipeline.">
+  <meta property="og:description" content="REIN v0.2 Beta: responsive action movement, four cooperating architectures, and selectable execution backends.">
   <meta property="og:url" content="https://buffering-creative.github.io/rein/">
-  <meta property="og:image" content="https://buffering-creative.github.io/assets/rein/cover.png">
+  <meta property="og:image" content="https://buffering-creative.github.io/assets/rein/cover-v02.webp">
   <meta property="og:image:width" content="1920">
   <meta property="og:image:height" content="1080">
-  <meta property="og:image:alt" content="REIN showcase with a multi-character test deck">
+  <meta property="og:image:alt" content="REIN v0.2 Beta entity-native movement framework artwork">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/assets/favicon.png" type="image/png" sizes="48x48">
   <link rel="stylesheet" href="/assets/site.css?v=rein-v1">
@@ -38,61 +38,87 @@
     <div class="wrap">
       <a class="text-link" href="/#projects">← All projects</a>
       <div class="rein-head">
-        <div><p class="eyebrow">Unreal Engine 5.9 / Native C++</p><h1 id="rein-title">REIN</h1><p class="subtitle">Precision in Motion.</p></div>
-        <div><p class="status">v0.1 Early Access · Preparing for Fab</p><p class="lede">An advanced character movement framework engineered around a unified temporal execution pipeline. Build responsive action gameplay with explicit control over movement scheduling, eligibility, cancellation, execution, and publication.</p></div>
+        <div><p class="eyebrow">Unreal Engine 5.9 / C++ &amp; Blueprint</p><h1 id="rein-title">REIN</h1><p class="subtitle">Precision in Motion.</p></div>
+        <div><p class="status">v0.2 Beta · Submitted to Fab</p><p class="lede">Build fluid, responsive action gameplay without engineering a movement system from scratch. REIN v0.2 combines responsive locomotion, dodge and dash transitions, configurable momentum, and an optional entity-native movement backend.</p></div>
       </div>
-      <img class="rein-banner" src="/assets/rein/cover.png" width="1920" height="1080" alt="REIN product showcase: a multi-character test deck and measured core and integrated movement timing" fetchpriority="high">
-      <p class="caption">Actual Unreal Engine development showcase. The on-screen telemetry and interface demonstrate a development test configuration, not a universal performance guarantee.</p>
+      <img class="rein-banner" src="/assets/rein/cover-v02.webp" width="1920" height="1080" alt="REIN v0.2 Beta promotional artwork: entity-native movement framework" fetchpriority="high">
+      <p class="caption">Showcase-inspired artwork. Optional mannequin not included. Explore the playable demonstration and the execution paths below.</p>
       <a class="button rein-button" href="#architecture">Explore the pipeline <span aria-hidden="true">↓</span></a>
     </div>
   </section>
   <section class="section wrap" id="architecture" aria-labelledby="architecture-title">
-    <div class="rein-section-heading"><p class="eyebrow">01 / Execution architecture</p><h2 id="architecture-title">One movement authority.<br>Four cooperating architectures.</h2><p>REIN separates temporal scheduling and execution policy from movement decisions while keeping an authoritative movement state. The engine remains responsible for collision integration and presentation.</p></div>
+    <div class="rein-section-heading"><p class="eyebrow">01 / Execution architecture</p><h2 id="architecture-title">One movement authority.<br>Four cooperating architectures.</h2><p>REIN separates temporal scheduling and execution policy from movement decisions while maintaining a single authoritative movement state for each entity. Depending on the selected backend, Unreal supplies Character Movement services or collision queries and presentation proxies.</p></div>
     <ol class="rein-pipeline" aria-label="Movement execution flow">
       <li><strong>Input</strong><p>Player or AI intent and requested actions.</p></li>
       <li><strong>Temporal scheduling</strong><p>RTEP orders eligible work in PrePhysics.</p></li>
-      <li><strong>Execution policy</strong><p>RACC prioritizes cancellation; RABA selects execution strategy.</p></li>
-      <li><strong>Authoritative movement</strong><p>RHTA resolves eligibility, momentum and velocity.</p></li>
-      <li><strong>Unreal collision</strong><p>Movement integration and blocking geometry.</p></li>
-      <li><strong>Presentation</strong><p>Animation, camera and movement state snapshots.</p></li>
+      <li><strong>Execution policy</strong><p>RACC arbitrates eligible cancellations; RABA coordinates individual or compatible population work.</p></li>
+      <li><strong>Authoritative movement</strong><p>RHTA evaluates movement plans, action eligibility, momentum and velocity.</p></li>
+      <li><strong>Solver &amp; collision</strong><p>Selected physical backend resolves movement against the world.</p></li>
+      <li><strong>Commit &amp; presentation</strong><p>Publish validated state; synchronize transforms, animation and camera.</p></li>
     </ol>
     <div class="rein-arch-grid">
-      <article class="rein-arch"><h3>RHTA</h3><p class="arch-name">Hierarchical Temporal Architecture</p><p>The authoritative movement core uses compact state representation and precompiled movement profiles to evaluate actions, momentum, direction, and movement eligibility.</p><p>Native calculation remains distinct from Unreal collision and movement integration.</p></article>
+      <article class="rein-arch"><h3>RHTA</h3><p class="arch-name">Hierarchical Temporal Architecture</p><p>The authoritative movement core uses compact state representation and precompiled movement profiles to evaluate actions, momentum, direction, and movement eligibility.</p><p>The hot movement state and reusable precomputed plans reduce repeated work. Live collision and changing world state are still resolved at runtime.</p></article>
       <article class="rein-arch"><h3>RTEP</h3><p class="arch-name">Same-Frame Temporal Execution Pipeline</p><p>Optional tick dependencies place input collection ahead of movement simulation within PrePhysics. Eligible immediate requests can reach simulation in the same frame; intentionally buffered actions still respect gameplay timing.</p><p>Presentation consumes movement results after simulation.</p></article>
       <article class="rein-arch"><h3>RACC</h3><p class="arch-name">Adaptive Cancel Control</p><p>Optional cancellation arbitration handles time-sensitive requests while retaining action eligibility rules. The Extreme Cancel Path can prioritize critical requests ahead of ordinary compatible batch work.</p><p>Generation-based invalidation prevents stale results from replacing accepted newer actions.</p></article>
       <article class="rein-arch"><h3>RABA</h3><p class="arch-name">Adaptive Batch Architecture</p><p>Optional population execution separates critical and individual work from compatible batches, using data-oriented layouts, measured-cost scheduling and capability-aware backend selection.</p><p>Individual, Batched, Adaptive Hybrid, and Custom execution policies; publication validates identity, lifecycle/action generations and simulation epochs.</p></article>
     </div>
   </section>
+  <section class="section wrap" id="backends" aria-labelledby="backends-title">
+    <div class="rein-section-heading"><p class="eyebrow">02 / New in v0.2</p><h2 id="backends-title">Four execution paths.<br>One movement framework.</h2><p>Choose how movement is simulated and synchronized. Legacy CMC remains the default; native paths are opt-in experimental features in this Beta.</p></div>
+    <div class="rein-details">
+      <article><h3>Legacy CMC <small>· Default</small></h3><p>REIN action logic with Unreal’s Character Movement Component providing physical movement. A familiar starting point for existing Character workflows.</p></article>
+      <article><h3>Native REIN</h3><p>REIN resolves supported walking, falling and action movement through a native solver with narrow engine collision services. Unsupported cases can fall back to Legacy CMC.</p></article>
+      <article><h3>Population Native</h3><p>World-level execution gathers input, resolves precomputed plans, performs compatible collision queries, then commits in a defined order. Designed for multiple active characters.</p></article>
+      <article><h3>Entity-Native</h3><p>A CMC-free authoritative movement path with contiguous native entity state and separate physics and visual proxies. Blueprint-accessible components support an interactive third-person hero workflow.</p></article>
+    </div>
+    <div class="rein-section-heading"><h2>Entity-Native execution</h2><p>One world-level pipeline; a compact hot state and shared plans reduce redundant work without pre-solving uncertain collisions.</p></div>
+    <ol class="rein-pipeline" aria-label="Entity-Native execution flow">
+      <li><strong>Gather</strong><p>Collect input and active entity state.</p></li>
+      <li><strong>Resolve</strong><p>Arbitrate actions and cancellations.</p></li>
+      <li><strong>Simulate</strong><p>Prepare motion with bounded time steps.</p></li>
+      <li><strong>Collide</strong><p>Resolve world and entity contacts.</p></li>
+      <li><strong>Commit</strong><p>Validate and publish authoritative results.</p></li>
+      <li><strong>Synchronize</strong><p>Update physics and visual proxies.</p></li>
+    </ol>
+  </section>
   <div class="resource-band">
     <section class="section wrap" aria-labelledby="measurements-title">
-      <div class="rein-section-heading"><p class="eyebrow">02 / Development showcase telemetry</p><h2 id="measurements-title">Measure the right layer.</h2><p>REIN distinguishes core CPU execution from integrated movement and temporal scheduling. The figures below describe the supplied 256-agent Play In Editor showcase snapshot, not a controlled comparative benchmark.</p></div>
+      <div class="rein-section-heading"><p class="eyebrow">03 / Engineering benchmark</p><h2 id="measurements-title">Measure the right layer.</h2><p>Historical Entity-Native research benchmark: 128 actively moving entities, complete movement pipeline, including collision and proxy synchronization.</p></div>
       <div class="rein-measurements">
-        <article class="rein-metric"><strong>0.901 µs</strong><h3>Core CPU P50</h3><p>RHTA kernel · 512 samples.</p></article>
-        <article class="rein-metric"><strong>546.5 µs</strong><h3>Integrated move CPU P99</h3><p>Engine movement and collision.</p></article>
-        <article class="rein-metric"><strong>256</strong><h3>Registered agents</h3><p>RABA live test deck · Adaptive Hybrid selected Individual.</p></article>
+        <article class="rein-metric"><strong>222.6 µs</strong><h3>Pipeline P50</h3><p>Median measured pipeline wall time.</p></article>
+        <article class="rein-metric"><strong>337.5 µs</strong><h3>Pipeline P99</h3><p>99th-percentile sample.</p></article>
+        <article class="rein-metric"><strong>661.5 µs</strong><h3>Observed maximum</h3><p>Largest sample in the test.</p></article>
       </div>
-      <p class="caption">Windows x64 · Play In Editor · AutoVec displayed. These values are different measurements, not additive latency stages. They do not describe total input-to-display latency, frame rate, or guaranteed performance. Backend availability depends on the build, CPU and OS.</p>
+      <p class="caption">Research revision 44aff25 · UE 5.9 Win64 · Ryzen 5 5500 · headless (NullRHI) · fixed 60 Hz · flat static floor · 5,400 pooled measured frames. These are historical measurements, not a benchmark of every configuration of the Beta package. Not total engine frame time or input-to-display latency; no hard real-time guarantee.</p>
+      <p class="caption">Rendered research counterpart: 763.6 µs P99 / 908.2 µs observed maximum over 600 frames at 1280 × 720 with 128 moving cube proxies and shadows. Neither workload represents fully animated humanoid crowds.</p>
     </section>
   </div>
   <section class="section wrap" aria-labelledby="gallery-title">
-    <div class="rein-section-heading"><p class="eyebrow">03 / Actual in-engine capture</p><h2 id="gallery-title">The REIN showcase.</h2><p>Live movement telemetry, execution-policy diagnostics and character population demonstrations from the Unreal development playground.</p></div>
+    <div class="rein-section-heading"><p class="eyebrow">04 / Historical in-engine captures</p><h2 id="gallery-title">The REIN showcase.</h2><p>Actual captures from the v0.1 development playground illustrate movement telemetry, execution policy and population demonstrations. The v0.2 package includes an updated playable Showcase; presentation may differ from these historical captures.</p></div>
     <div class="rein-gallery">
       <figure><a href="/assets/rein/raba-256.png"><img src="/assets/rein/raba-256.png" width="1920" height="1080" loading="lazy" alt="In-engine REIN capture showing 256 registered agents and architecture telemetry"></a><figcaption><strong>RABA / Multi-character deck</strong>256 registered agents, live execution and integrated move diagnostics. Adaptive Hybrid selects Individual for the observed workload.</figcaption></figure>
       <figure><a href="/assets/rein/raba-32.png"><img src="/assets/rein/raba-32.png" width="1920" height="1080" loading="lazy" alt="32 registered agents with RACC adaptive controller shown in nominal mode"></a><figcaption><strong>RACC / Adaptive cancellation</strong>32-agent development showcase with nominal controller mode and cancellation counters visible.</figcaption></figure>
       <figure><a href="/assets/rein/rtep.png"><img src="/assets/rein/rtep.png" width="1920" height="1080" loading="lazy" alt="Dodge and momentum demonstration with RTEP timing counters and batched execution"></a><figcaption><strong>RTEP / Temporal diagnostics</strong>Dodge and momentum zone with input-to-simulation and scheduling counters; the captured panel shows same-frame input execution off and a single raw sample.</figcaption></figure>
     </div>
-    <p class="caption">The release package includes full C++ source and a separate minimal playable demo map with character and GameMode Blueprints, Enhanced Input assets, movement presets, and basic geometry. The promotional showcase project, mannequin, showcase VFX, advanced control panel, and unmerged control-plane APIs pictured here are not included.</p>
+    <p class="caption">The v0.2 source plugin includes the playable REIN Showcase, movement presets and controls for switching player and population execution paths. It uses fallback geometry in an empty project; the optional Epic mannequin and third-party presentation assets are not bundled. The historical screenshots do not represent every packaged visual asset.</p>
   </section>
   <section class="section wrap" aria-labelledby="features-title">
-    <div class="rein-section-heading"><p class="eyebrow">04 / Gameplay and integration</p><h2 id="features-title">Designed for expressive action movement.</h2></div>
+    <div class="rein-section-heading"><p class="eyebrow">05 / Gameplay and integration</p><h2 id="features-title">Designed for expressive action movement.</h2></div>
     <div class="rein-details">
-      <article><h3>Movement capabilities</h3><ul><li>Camera-relative locomotion and sprint momentum</li><li>Omnidirectional dodge and dodge chaining</li><li>Ground dash, air dash, double jump and ground slam</li><li>Input buffering and cancellation windows</li><li>Gameplay Tag-based movement states, curves, Fluid / Agile / Velocity presets</li></ul></article>
-      <article><h3>Developer experience</h3><ul><li>Native C++ source and Blueprint-accessible configuration</li><li>Movement snapshots and animation integration interfaces</li><li>Configurable execution policies and movement profiles</li><li>Runtime telemetry and latency decomposition</li><li>Character-agnostic, skeleton-agnostic movement component</li></ul></article>
-      <article><h3>Target workflows</h3><ul><li>Unreal Engine 5.9, Win64, single-player</li><li>Fresh C++ project workflow validated on the frozen production baseline</li><li>Action games, action RPGs, platformers and movement-focused prototypes</li></ul></article>
-      <article><h3>Early Access scope</h3><ul><li>Individual execution is default; RTEP, RACC and RABA are opt-in.</li><li>Multiplayer replication is not currently supported.</li><li>Other engine versions and platforms have not been verified.</li><li>Combat logic, character models, animation packs and dedicated VFX are outside the current product scope.</li></ul></article>
+      <article><h3>Movement capabilities</h3><ul><li>Camera-relative locomotion, sprint momentum and smooth momentum recovery</li><li>Omnidirectional dodge and dodge chaining</li><li>Ground dash, air dash, double jump and ground slam</li><li>Input buffering and cancellation windows</li><li>Gameplay Tag-based movement states, curves, Fluid / Agile / Velocity presets</li></ul></article>
+      <article><h3>Developer experience</h3><ul><li>Native C++ source, Blueprint-accessible components and editable movement profiles</li><li>Movement snapshots and animation integration interfaces</li><li>Configurable execution policies and movement profiles</li><li>Rolling runtime percentiles and session maximum, separate from engine frame time</li><li>Character-agnostic, skeleton-agnostic movement component</li></ul></article>
+      <article><h3>Target workflows</h3><ul><li>Unreal Engine 5.9, Win64, single-player</li><li>Blueprint-only Third Person project setup and C++ integration</li><li>Action games, action RPGs, platformers and movement-focused prototypes</li></ul></article>
+      <article><h3>Beta scope</h3><ul><li>Legacy CMC is the default physical backend. Native, Population Native and Entity-Native paths are experimental and opt-in.</li><li>Multiplayer replication is not currently supported.</li><li>Other engine versions and platforms have not been verified.</li><li>Combat logic, character models, animation packs and dedicated VFX are outside the current product scope.</li></ul></article>
     </div>
   </section>
-  <section class="rein-callout"><div class="section wrap"><p class="eyebrow">Buffering Creative / REIN</p><h2>Precision in Motion.</h2><p>REIN v0.1 is being prepared for an Early Access launch. Visit the studio’s Fab seller page for availability and future updates.</p><a class="button rein-button" href="https://www.fab.com/sellers/Buffering%20Creative">Buffering Creative on Fab <span aria-hidden="true">↗</span></a></div></section>
+  <section class="section wrap" id="quickstart" aria-labelledby="quickstart-title">
+    <div class="rein-section-heading"><p class="eyebrow">06 / Blueprint Quick Start</p><h2 id="quickstart-title">Start playing before writing code.</h2><p>Use the included example generator with a standard Unreal Engine 5.9 Blueprint Third Person project.</p></div>
+    <div class="rein-details">
+      <article><h3>Install &amp; enable</h3><ol><li>Extract the ReinMovement folder into your project's Plugins directory.</li><li>Enable Rein Movement in Edit → Plugins and restart.</li><li>Open Tools → REIN → Create REIN Third Person Example.</li><li>Review the confirmation, open the generated level, then press Play.</li></ol><p>The tool duplicates your local template level and preserves your existing project defaults.</p></article>
+      <article><h3>Explore the Showcase</h3><p>Enable Show Plugin Content in the Content Browser, then open ReinMovement Content → Showcase → Maps → L_ReinShowcase.</p><p>Switch player paths with 4 / 5 / 6, toggle Population Native for the deck with 7 and explore the architecture controls. Source builds and Win64 Shipping packaging require a compatible C++ toolchain; your gameplay can remain Blueprint-only.</p></article>
+    </div>
+  </section>
+  <section class="rein-callout"><div class="section wrap"><p class="eyebrow">Buffering Creative / REIN</p><h2>Precision in Motion.</h2><p>REIN v0.2 Beta has been submitted for Fab review. Visit the studio’s Fab seller page for availability and future updates.</p><a class="button rein-button" href="https://www.fab.com/sellers/Buffering%20Creative">Buffering Creative on Fab <span aria-hidden="true">↗</span></a></div></section>
 </main>
 <footer class="footer">
     <div class="wrap footer-inner">
