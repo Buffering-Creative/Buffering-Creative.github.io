@@ -1,12 +1,13 @@
 # REIN — Precision in Motion
 
-Build fast-paced, responsive action movement without starting from scratch.
+Make movement feel good. Build your next fast-paced action game without starting from scratch.
 
 REIN gives Unreal Engine developers a configurable movement framework for action RPGs, platformers, action games and movement-focused prototypes. Create characters that accelerate, sprint, dodge, dash, jump and recover momentum with a consistent gameplay feel. Start in Blueprint, then explore the native C++ runtime when your project needs deeper control.
 
 🎮 **PLAYABLE SHOWCASE** — Included in the plugin. Try movement presets, player backend switching and multi-character execution in the same scene.
-📖 **DOCUMENTATION** — [User guides and integration overview](https://buffering-creative.github.io/documentation/)
+📖 **DOCUMENTATION** — [Start here: installation, gameplay, and troubleshooting](https://buffering-creative.github.io/documentation/rein/)
 🌐 **PRODUCT WEBSITE** — [Explore REIN and its technology](https://buffering-creative.github.io/rein/)
+💬 **DISCORD** — [Hang out with us, ask questions, and share what you build](https://discord.gg/khpXdGnu2a)
 ✉️ **SUPPORT** — bufferingcreative@protonmail.com
 
 ## What can I build with REIN?
@@ -18,7 +19,7 @@ REIN gives Unreal Engine developers a configurable movement framework for action
 
 ## Is it difficult to use?
 
-You can begin with a standard Blueprint Third Person project. Enable REIN, run the included Quick Start tool and open the generated example level. No C++ gameplay code is required for this example. Source compilation and Shipping packaging may require a matching C++ toolchain.
+No need to start with a blank C++ file. You can begin with a standard Blueprint Third Person project. Enable REIN, run the included Quick Start tool and open the generated example level. No C++ gameplay code is required for this example. Source compilation and Shipping packaging may require a matching C++ toolchain.
 
 ## What makes REIN different?
 
@@ -28,7 +29,7 @@ Four cooperating systems handle movement state (RHTA), input scheduling (RTEP), 
 
 ## Will I get help after buying it?
 
-Use the public documentation or contact Buffering Creative if you need help installing, configuring or troubleshooting REIN. Please include the plugin version, engine version and steps to reproduce the issue.
+Absolutely! Join our English-speaking Discord for setup questions, bug reports, feedback and community showcases. If you run into something weird, tell us your plugin version, engine version and how to reproduce it. You can also reach us by email.
 
 ## Before purchasing
 
