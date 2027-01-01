@@ -1,0 +1,18 @@
+/* REIN manual: small, standalone enhancements for existing site theme. */
+.manual-page{max-width:960px}
+.manual-nav{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.6rem 0;padding:0 0 1rem;border-bottom:1px solid var(--line)}
+.manual-nav a{border:1px solid var(--line);padding:.55rem .85rem;border-radius:.25rem;text-decoration:none;font-weight:600;font-size:.84rem;color:inherit}
+.manual-nav a[aria-current="page"]{border-color:#00cbe7;color:#00cbe7}
+.manual-nav a:hover{border-color:#00cbe7}
+.manual-note{border-left:3px solid #00cbe7;padding:.8rem 1rem;background:rgba(0,203,231,.055);font-size:.95rem;margin:1.2rem 0}
+.manual-page pre{background:#111924;border:1px solid var(--line);border-radius:.4rem;overflow:auto;padding:1.1rem;margin:1rem 0;font: .86rem/1.65 var(--mono);white-space:pre;max-width:100%;color:#d4e5ed}
+.manual-page code{font-family:var(--mono);overflow-wrap:anywhere}
+.manual-page pre code{overflow-wrap:normal}
+.manual-page h3{margin:1.5rem 0 .65rem;font-size:1.2rem}
+.manual-page li{margin:.35rem 0}
+.manual-table{overflow-x:auto;margin:1.2rem 0}
+.manual-table table{border-collapse:collapse;width:100%;min-width:560px;font-size:.92rem}
+.manual-table th,.manual-table td{padding:.8rem .7rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.manual-table th{color:#00cbe7;font-weight:600}
+.manual-table td:first-child{font-weight:600}
+@media(max-width:560px){.manual-page pre{padding:.8rem;font-size:.8rem}.manual-nav a{padding:.45rem .6rem;font-size:.78rem}}
