@@ -30,11 +30,12 @@
   <p class="eyebrow">REIN / User documentation</p>
   <h1>Precision in Motion</h1>
   <p class="lede">Start with responsive action movement in a standard Blueprint project. Choose an execution backend, tune movement profiles, and measure the right layer.</p>
-  <p class="status">v0.2 Beta · UE 5.9 / Win64 · Single player</p>
-  <p>These instructions describe the UE 5.9 candidate. Additional engine versions are not yet listed as supported. Check your downloaded package and release notes before installing.</p>
-  <nav class="manual-nav" aria-label="REIN documentation"><a href="/documentation/rein/" aria-current="page">Start</a><a href="/documentation/rein/integration/">Integration</a><a href="/documentation/rein/actions/">Input & actions</a><a href="/documentation/rein/backends/">Backend control</a><a href="/documentation/rein/tuning/">Tuning & animation</a><a href="/documentation/rein/api/">API reference</a></nav>
+  <p class="status">v0.2 Beta · UE 5.6 / 5.8 / 5.9 · Win64 · Single player</p>
+  <p>The v0.2 release candidate is prepared for UE 5.6, 5.8 and 5.9 on Win64. UE 5.7 is not part of this compatibility set. Match the package to your engine and check availability on Fab. The interactive Blueprint workshop uses UE 5.9 screenshots.</p>
+  <nav class="manual-nav" aria-label="REIN documentation"><a href="/documentation/rein/" aria-current="page">Start</a><a href="/documentation/rein/blueprint/">Blueprint workshop</a><a href="/documentation/rein/integration/">Integration</a><a href="/documentation/rein/actions/">Input & actions</a><a href="/documentation/rein/backends/">Backend control</a><a href="/documentation/rein/tuning/">Tuning & animation</a><a href="/documentation/rein/api/">API reference</a></nav>
 <section class="doc-section" aria-labelledby="developer-manual">
   <h2 id="developer-manual">Build your own game with REIN</h2>
+  <p class="manual-note"><strong>New: <a href="/documentation/rein/blueprint/">Blueprint Workshop</a>.</strong> Follow five hands-on tutorials with actual Unreal Editor screenshots: custom pawn, Enhanced Input, runtime backend widget, animation state and gameplay integration. Each was tested in PIE.</p>
   <p>Already have a project? Go straight to the developer manual. It shows how to wire REIN into your own pawn, connect your actual controls and gameplay logic, switch backends, and use the Blueprint and C++ interfaces.</p>
   <dl>
     <div><dt><a href="/documentation/rein/integration/">Project integration</a></dt><dd>Choose a Character or custom Entity-Native Pawn, replace movement ownership safely, and integrate an existing Blueprint or C++ project.</dd></div>
@@ -62,7 +63,7 @@
   <section class="doc-section" id="requirements">
     <h2>1. Requirements and scope</h2>
     <dl>
-      <div><dt>Engine and platform</dt><dd>Unreal Engine 5.9, Windows 64-bit.</dd></div>
+      <div><dt>Engine and platform</dt><dd>Unreal Engine 5.6, 5.8 or 5.9, Windows 64-bit (matching package).</dd></div>
       <div><dt>Project type</dt><dd>Blueprint or C++ gameplay project. Source compilation and Shipping packaging can require the matching MSVC and Windows SDK toolchain.</dd></div>
       <div><dt>Gameplay</dt><dd>Single-player movement. Networked prediction and replication are not supported in v0.2.</dd></div>
       <div><dt>Included</dt><dd>REIN source modules, Showcase, editor Quick Start, example animation Blueprint and movement configuration. The optional host project's Epic mannequin, associated animation assets and template input assets are not bundled.</dd></div>
@@ -80,7 +81,7 @@
   <section class="doc-section" id="quickstart">
     <h2>3. Blueprint Quick Start</h2>
     <ol>
-      <li>Create a standard UE 5.9 Games → Third Person project using the Blueprint template.</li>
+      <li>Create a standard Games → Third Person project in your matching supported engine version using the Blueprint template.</li>
       <li>Install and enable REIN. In the editor, choose <strong>Tools → REIN → Create REIN Third Person Example</strong>.</li>
       <li>Review the confirmation. The tool duplicates the template level and sets up a REIN pawn and a level-specific GameMode, preserving existing project defaults.</li>
       <li>Open <code>/Game/REIN/ThirdPersonExample/Lvl_ReinThirdPerson</code> and press Play.</li>
