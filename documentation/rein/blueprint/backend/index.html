@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Runtime backend widget | REIN Blueprint Workshop</title>
+  <meta name="description" content="Build a settings widget and read which RABA computation kernel actually runs.">
+  <meta name="theme-color" content="#0b0f16">
+  <link rel="canonical" href="https://buffering-creative.github.io/documentation/rein/blueprint/backend/">
+  <link rel="icon" href="/assets/favicon.png" type="image/png" sizes="48x48">
+  <link rel="stylesheet" href="/assets/site.css?v=rein-v1">
+  <link rel="stylesheet" href="/assets/rein-docs.css?v=workshop-v2">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="/" aria-label="Buffering Creative home"><img src="/assets/studio-mark.png" alt="" width="36" height="36"><span>Buffering<span> Creative</span></span></a>
+      <nav aria-label="Main navigation">
+        <a href="/#projects">Projects</a>
+        <a href="/documentation/" aria-current="page">Documentation</a>
+        <a href="/#support">Support</a>
+        <a href="/#about">About</a>
+      </nav>
+    </div>
+  </header>
+<main id="main" tabindex="-1"><article class="wrap section subpage manual-page"><div class="doc-breadcrumb" aria-label="Breadcrumb"><a href="/documentation/">Documentation</a><span class="sep">/</span><a href="/documentation/rein/">REIN</a><span class="sep">/</span><a href="/documentation/rein/blueprint/">Blueprint workshop</a><span class="sep">/</span><span aria-current="page">Build your own backend settings widget</span></div><p class="eyebrow">REIN / Blueprint workshop</p><h1>Build your own backend settings widget</h1><p class="lede">Build a settings widget and read which RABA computation kernel actually runs.</p><p class="status">UE 5.9.0 · Tested in Play In Editor · Blueprint-only</p><nav class="manual-nav" aria-label="REIN documentation"><a href="/documentation/rein/">Start</a><a href="/documentation/rein/blueprint/" aria-current="page">Blueprint workshop</a><a href="/documentation/rein/integration/">Integration</a><a href="/documentation/rein/actions/">Input &amp; actions</a><a href="/documentation/rein/backends/">Backend control</a><a href="/documentation/rein/tuning/">Tuning &amp; animation</a><a href="/documentation/rein/api/">API reference</a></nav><div class="doc-chapter-nav"><a href="/documentation/rein/blueprint/">All tutorials ↗</a><div class="chapter-meter" aria-hidden="true"><span class="active"></span><span class="active"></span><span class="active"></span><span></span><span></span></div><span class="chapter-count">CHAPTER 03 / 05</span></div><section class="doc-section" id="backend"><p>These controls select the <strong>RABA computational backend</strong> for the world. They do not convert an Entity-Native Pawn into a Legacy CMC Character. Distinguish solver, execution policy, and computation kernel: <a href="/documentation/rein/backends/">backend control</a>.</p>
+<ol><li>Create a <strong>Widget Blueprint</strong> named <code>WBP_TutorialBackend</code>. In Designer, add a Canvas Panel and three Buttons with Text labels: Auto, Scalar reference and Auto vectorized. Give the buttons variable names <code>Btn_Auto</code>, <code>Btn_ScalarRef</code>, and <code>Btn_AutoVec</code>.</li><li>Select Btn_AutoVec, add <strong>On Clicked</strong> under Events. In Graph, right-click, search <strong>Rein RABA Subsystem</strong> (world subsystem getter). Connect it to <strong>Is Valid</strong> and <strong>Set Requested Backend → Target</strong>.</li><li>Wire On Clicked to <strong>Branch</strong>, the Is Valid Return Value to Condition, and True to Set Requested Backend. Set Selection to <strong>AutoVec</strong>. Repeat for ScalarRef and Auto.</li><li>In your Pawn or Player Controller, on a one-time UI open event, wire <strong>Create Widget</strong> (class WBP_TutorialBackend, Owning Player = Get Player Controller 0) → <strong>Add to Viewport</strong>. Set Show Mouse Cursor true and Set Input Mode Game and UI; provide a close path to remove the widget and restore game input. In this test, key 7 opens the panel once.</li><li>Read <strong>Get Backend Info</strong> after each selection. Break Rein RABA Backend Info to display Requested Backend, Actual Backend Name, Last Status and Fallback Reason in your UI. Use Get Supported Backends to disable unavailable choices. The Set Requested Backend Return Value is a status enum, not a promise that the requested kernel can run.</li></ol>
+<figure class="bp-figure"><a class="bp-image" href="../images/backend.png" target="_blank" rel="noopener" aria-label="Open full Unreal Editor screenshot: Widget On Clicked event passes valid world Rein RABA Subsystem to Set Requested Backend AutoVec" style="--crop-ratio:1455/340;--image-width:131.95876288659792%;--image-left:-31.27147766323024%;--image-top:-150%"><img src="../images/backend.png" width="1920" height="1032" loading="lazy" alt="Widget On Clicked event passes valid world Rein RABA Subsystem to Set Requested Backend AutoVec"></a><figcaption>The exact On Clicked graph from the custom widget. No Showcase character or bridge required for this kernel selector. <a href="../images/backend.png" target="_blank" rel="noopener">Full capture ↗</a></figcaption></figure>
+<figure class="bp-figure"><a class="bp-image" href="../images/runtime.png" target="_blank" rel="noopener" aria-label="Open full Unreal Editor screenshot: Custom backend settings buttons visible in a running third-person Play In Editor session" style="--crop-ratio:1690/507;--image-width:102.01183431952663%;--image-left:-1.7751479289940828%;--image-top:-25.641025641025642%"><img src="../images/runtime.png" width="1724" height="1032" loading="lazy" alt="Custom backend settings buttons visible in a running third-person Play In Editor session"></a><figcaption>The actual lightweight tutorial UI in PIE, not the packaged Showcase. <a href="../images/runtime.png" target="_blank" rel="noopener">Full capture ↗</a></figcaption></figure>
+<div class="manual-table"><table><thead><tr><th>UI click</th><th>Requested</th><th>Resolved</th><th>Status</th></tr></thead><tbody><tr><td>Scalar reference</td><td>ScalarRef</td><td>ScalarRef</td><td class="bp-pass">Applied</td></tr><tr><td>Auto vectorized</td><td>AutoVec</td><td>AutoVec</td><td class="bp-pass">Applied</td></tr><tr><td>Auto</td><td>Auto</td><td>AutoVec</td><td class="bp-pass">Applied</td></tr></tbody></table></div>
+<p>On the tested build, AVX2 was not compiled in, so only Auto, ScalarRef and AutoVec were available. Never assume processor hardware capability alone means a kernel is available.</p></section><nav class="doc-pagination" aria-label="Continue reading"><a href="/documentation/rein/blueprint/input/"><small>← Previous</small><strong>Enhanced Input</strong></a><a href="/documentation/rein/blueprint/animation/"><small>Next →</small><strong>Animation integration</strong></a></nav></article></main><footer class="footer">
+    <div class="wrap footer-inner">
+      <div><a class="brand" href="/" aria-label="Buffering Creative home"><img src="/assets/studio-mark.png" alt="" width="36" height="36"><span>Buffering<span> Creative</span></span></a><p>© 2026 Buffering Creative</p></div>
+      <nav aria-label="Studio links">
+        <a href="https://github.com/Buffering-Creative">GitHub</a>
+      <a href="https://www.youtube.com/@BufferingCreative">YouTube</a>
+      <a href="https://assetstore.unity.com/publishers/166942">Unity Asset Store</a>
+      <a href="https://www.fab.com/sellers/Buffering%20Creative">Fab Store</a>
+        <a href="/#support">Support</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

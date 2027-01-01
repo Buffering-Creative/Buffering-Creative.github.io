@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Enhanced Input | REIN Blueprint Workshop</title>
+  <meta name="description" content="Connect sprint, jump, dodge, ground dash and air dash with real Blueprint pins.">
+  <meta name="theme-color" content="#0b0f16">
+  <link rel="canonical" href="https://buffering-creative.github.io/documentation/rein/blueprint/input/">
+  <link rel="icon" href="/assets/favicon.png" type="image/png" sizes="48x48">
+  <link rel="stylesheet" href="/assets/site.css?v=rein-v1">
+  <link rel="stylesheet" href="/assets/rein-docs.css?v=workshop-v2">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="/" aria-label="Buffering Creative home"><img src="/assets/studio-mark.png" alt="" width="36" height="36"><span>Buffering<span> Creative</span></span></a>
+      <nav aria-label="Main navigation">
+        <a href="/#projects">Projects</a>
+        <a href="/documentation/" aria-current="page">Documentation</a>
+        <a href="/#support">Support</a>
+        <a href="/#about">About</a>
+      </nav>
+    </div>
+  </header>
+<main id="main" tabindex="-1"><article class="wrap section subpage manual-page"><div class="doc-breadcrumb" aria-label="Breadcrumb"><a href="/documentation/">Documentation</a><span class="sep">/</span><a href="/documentation/rein/">REIN</a><span class="sep">/</span><a href="/documentation/rein/blueprint/">Blueprint workshop</a><span class="sep">/</span><span aria-current="page">Connect Enhanced Input to REIN actions</span></div><p class="eyebrow">REIN / Blueprint workshop</p><h1>Connect Enhanced Input to REIN actions</h1><p class="lede">Connect sprint, jump, dodge, ground dash and air dash with real Blueprint pins.</p><p class="status">UE 5.9.0 · Tested in Play In Editor · Blueprint-only</p><nav class="manual-nav" aria-label="REIN documentation"><a href="/documentation/rein/">Start</a><a href="/documentation/rein/blueprint/" aria-current="page">Blueprint workshop</a><a href="/documentation/rein/integration/">Integration</a><a href="/documentation/rein/actions/">Input &amp; actions</a><a href="/documentation/rein/backends/">Backend control</a><a href="/documentation/rein/tuning/">Tuning &amp; animation</a><a href="/documentation/rein/api/">API reference</a></nav><div class="doc-chapter-nav"><a href="/documentation/rein/blueprint/">All tutorials ↗</a><div class="chapter-meter" aria-hidden="true"><span class="active"></span><span class="active"></span><span></span><span></span><span></span></div><span class="chapter-count">CHAPTER 02 / 05</span></div><section class="doc-section" id="input"><p>We keep REIN's default WASD and mouse look, and add four new Input Actions for explicitly wired gameplay. The tutorial deliberately uses number keys to avoid triggering the native default Shift, Space, dodge and E bindings twice.</p>
+<ol><li>Create four <strong>Input Action</strong> assets from <strong>Add → Input → Input Action</strong>: <code>IA_TutorialSprint</code>, <code>IA_TutorialJump</code>, <code>IA_TutorialDodge</code>, <code>IA_TutorialDash</code>. Set Value Type to <strong>Digital (Bool)</strong>. No special triggers are required.</li><li>Create an <strong>Input Mapping Context</strong> named <code>IMC_Tutorial</code>. Open it, add the four mappings and assign keys 1, 2, 3 and 4 respectively.</li><li>Select the placed pawn's <strong>Rein Entity</strong> component in the level. Under its Input settings, assign <code>IMC_Tutorial</code> to <strong>Default Mapping Context</strong>. Keep <strong>Auto Bind Enhanced Input</strong> and <strong>Bind Default Rein Action Keys</strong> enabled for this example. Leave the component's Sprint/Jump/Dodge/Dash Action references unassigned so the manually mapped tutorial actions are not bound a second time by REIN.</li><li>In the pawn Blueprint Event Graph, drag <strong>Rein Entity</strong> in as a getter. Right-click and add each <code>IA_Tutorial...</code> Enhanced Input event. Drag from the getter's blue output to search for the REIN functions below.</li></ol>
+<figure class="bp-figure"><a class="bp-image" href="../images/mapping.png" target="_blank" rel="noopener" aria-label="Open full Unreal Editor screenshot: Input Mapping Context maps sprint, jump, dodge and dash to keys 1, 2, 3, 4" style="max-width:580px;--crop-ratio:420/305;--image-width:457.14285714285717%;--image-left:0%;--image-top:-55.73770491803279%"><img src="../images/mapping.png" width="1920" height="1032" loading="lazy" alt="Input Mapping Context maps sprint, jump, dodge and dash to keys 1, 2, 3, 4"></a><figcaption>Four independent digital action mappings. <a href="../images/mapping.png" target="_blank" rel="noopener">Full capture ↗</a></figcaption></figure>
+<h3>Sprint: hold, then release</h3><p>Wire <strong>Started</strong> → <strong>Set Sprint Held</strong> (Held checked). Connect both <strong>Completed</strong> and <strong>Canceled</strong> → separate Set Sprint Held calls with Held unchecked. The blue Target pin connects to Rein Entity on all three calls. Hold W + 1, then release 1 to stop sprinting.</p>
+<figure class="bp-figure"><a class="bp-image" href="../images/sprint.png" target="_blank" rel="noopener" aria-label="Open full Unreal Editor screenshot: Enhanced Input Sprint Started wired to Set Sprint Held true, Completed and Canceled to false" style="max-width:680px;--crop-ratio:530/606;--image-width:214.52830188679246%;--image-left:-89.62264150943396%;--image-top:-23.927392739273927%"><img src="../images/sprint.png" width="1137" height="863" loading="lazy" alt="Enhanced Input Sprint Started wired to Set Sprint Held true, Completed and Canceled to false"></a><figcaption>PIE: Sprinting state observed while 1 + W were held; Idle after release. <a href="../images/sprint.png" target="_blank" rel="noopener">Full capture ↗</a></figcaption></figure>
+<h3>Jump, Dodge and Dash</h3><p>For one-shot actions, use <strong>Started</strong>, not Triggered every frame. Drag from Rein Entity and choose <strong>Request Jump</strong>, <strong>Request Dodge</strong>, or <strong>Request Dash or Air Dash</strong>. Connect each white execution wire to its own call. Dodge and Dash accept an Optional World Direction vector. Leave it at (0, 0, 0) to use REIN's default direction selection. For a directed ability, provide a world-space intended direction.</p>
+<figure class="bp-figure"><a class="bp-image" href="../images/jump.png" target="_blank" rel="noopener" aria-label="Open full Unreal Editor screenshot: IA Tutorial Jump Started wired to Request Jump on Rein Entity" style="--crop-ratio:570/190;--image-width:199.47368421052633%;--image-left:-82.45614035087719%;--image-top:-184.21052631578948%"><img src="../images/jump.png" width="1137" height="863" loading="lazy" alt="IA Tutorial Jump Started wired to Request Jump on Rein Entity"></a><figcaption>2: Jumping, with positive vertical velocity. <a href="../images/jump.png" target="_blank" rel="noopener">Full capture ↗</a></figcaption></figure>
+<div class="bp-grid"><figure class="bp-figure"><a class="bp-image" href="../images/dodge.png" target="_blank" rel="noopener" aria-label="Open full Unreal Editor screenshot: IA Tutorial Dodge Started wired to Request Dodge" style="--crop-ratio:560/215;--image-width:203.03571428571428%;--image-left:-75%;--image-top:-162.7906976744186%"><img src="../images/dodge.png" width="1137" height="863" loading="lazy" alt="IA Tutorial Dodge Started wired to Request Dodge"></a><figcaption>3: Dodging was observed. <a href="../images/dodge.png" target="_blank" rel="noopener">Full capture ↗</a></figcaption></figure><figure class="bp-figure"><a class="bp-image" href="../images/dash.png" target="_blank" rel="noopener" aria-label="Open full Unreal Editor screenshot: IA Tutorial Dash Started wired to Request Dash or Air Dash" style="--crop-ratio:560/215;--image-width:203.03571428571428%;--image-left:-75%;--image-top:-162.7906976744186%"><img src="../images/dash.png" width="1137" height="863" loading="lazy" alt="IA Tutorial Dash Started wired to Request Dash or Air Dash"></a><figcaption>4: Dashing on ground, Air Dashing after jump. <a href="../images/dash.png" target="_blank" rel="noopener">Full capture ↗</a></figcaption></figure></div>
+<p class="manual-note"><strong>Full custom input:</strong> when replacing the default bindings entirely, disable Auto Bind Enhanced Input and Bind Default Rein Action Keys, add your own mapping context once via the Enhanced Input Local Player Subsystem, and wire Move Triggered → Set Move Input Camera Relative (Axis2D value and controller rotation) and Completed/Canceled → zero input. Supply look and all remaining actions yourself. See <a href="/documentation/rein/actions/">Input &amp; actions</a> for the complete interface.</p>
+</section><nav class="doc-pagination" aria-label="Continue reading"><a href="/documentation/rein/blueprint/pawn/"><small>← Previous</small><strong>Pawn setup</strong></a><a href="/documentation/rein/blueprint/backend/"><small>Next →</small><strong>Runtime backend widget</strong></a></nav></article></main><footer class="footer">
+    <div class="wrap footer-inner">
+      <div><a class="brand" href="/" aria-label="Buffering Creative home"><img src="/assets/studio-mark.png" alt="" width="36" height="36"><span>Buffering<span> Creative</span></span></a><p>© 2026 Buffering Creative</p></div>
+      <nav aria-label="Studio links">
+        <a href="https://github.com/Buffering-Creative">GitHub</a>
+      <a href="https://www.youtube.com/@BufferingCreative">YouTube</a>
+      <a href="https://assetstore.unity.com/publishers/166942">Unity Asset Store</a>
+      <a href="https://www.fab.com/sellers/Buffering%20Creative">Fab Store</a>
+        <a href="/#support">Support</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

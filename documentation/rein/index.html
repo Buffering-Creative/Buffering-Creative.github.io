@@ -9,7 +9,7 @@
   <link rel="canonical" href="https://buffering-creative.github.io/documentation/rein/">
   <link rel="icon" href="/assets/favicon.png" type="image/png" sizes="48x48">
   <link rel="stylesheet" href="/assets/site.css?v=rein-v1">
-  <link rel="stylesheet" href="/assets/rein-docs.css">
+  <link rel="stylesheet" href="/assets/rein-docs.css?v=workshop-v2">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -25,41 +25,15 @@
     </div>
   </header>
 <main id="main" tabindex="-1">
-<article class="wrap section subpage manual-page">
-  <p><a class="text-link" href="/documentation/">← Documentation</a> &nbsp; <a class="text-link" href="/rein/">REIN overview ↗</a></p>
+<article class="wrap section subpage manual-page"><div class="doc-breadcrumb" aria-label="Breadcrumb"><a href="/documentation/">Documentation</a><span class="sep">/</span><a href="/documentation/rein/">REIN</a><span class="sep">/</span><span aria-current="page">Start</span></div>
   <p class="eyebrow">REIN / User documentation</p>
   <h1>Precision in Motion</h1>
   <p class="lede">Start with responsive action movement in a standard Blueprint project. Choose an execution backend, tune movement profiles, and measure the right layer.</p>
   <p class="status">v0.2 Beta · UE 5.6 / 5.8 / 5.9 · Win64 · Single player</p>
   <p>The v0.2 release candidate is prepared for UE 5.6, 5.8 and 5.9 on Win64. UE 5.7 is not part of this compatibility set. Match the package to your engine and check availability on Fab. The interactive Blueprint workshop uses UE 5.9 screenshots.</p>
-  <nav class="manual-nav" aria-label="REIN documentation"><a href="/documentation/rein/" aria-current="page">Start</a><a href="/documentation/rein/blueprint/">Blueprint workshop</a><a href="/documentation/rein/integration/">Integration</a><a href="/documentation/rein/actions/">Input & actions</a><a href="/documentation/rein/backends/">Backend control</a><a href="/documentation/rein/tuning/">Tuning & animation</a><a href="/documentation/rein/api/">API reference</a></nav>
-<section class="doc-section" aria-labelledby="developer-manual">
-  <h2 id="developer-manual">Build your own game with REIN</h2>
-  <p class="manual-note"><strong>New: <a href="/documentation/rein/blueprint/">Blueprint Workshop</a>.</strong> Follow five hands-on tutorials with actual Unreal Editor screenshots: custom pawn, Enhanced Input, runtime backend widget, animation state and gameplay integration. Each was tested in PIE.</p>
-  <p>Already have a project? Go straight to the developer manual. It shows how to wire REIN into your own pawn, connect your actual controls and gameplay logic, switch backends, and use the Blueprint and C++ interfaces.</p>
-  <dl>
-    <div><dt><a href="/documentation/rein/integration/">Project integration</a></dt><dd>Choose a Character or custom Entity-Native Pawn, replace movement ownership safely, and integrate an existing Blueprint or C++ project.</dd></div>
-    <div><dt><a href="/documentation/rein/actions/">Input &amp; actions</a></dt><dd>Connect Enhanced Input, call sprint/dodge/jump/dash, use movement in abilities and AI, and respond to action state.</dd></div>
-    <div><dt><a href="/documentation/rein/backends/">Backend control</a></dt><dd>Switch Character solvers, manage world-level population execution, and inspect the actual selected backend and fallback.</dd></div>
-    <div><dt><a href="/documentation/rein/tuning/">Tuning &amp; animation</a></dt><dd>Build your own movement profiles and integrate your own animation assets.</dd></div>
-    <div><dt><a href="/documentation/rein/api/">API reference</a></dt><dd>138 audited Blueprint-callable and pure function signatures across eight core classes, with the real categories and return types.</dd></div>
-  </dl>
-</section>
-  <section class="doc-section" aria-labelledby="contents">
-    <h2 id="contents">Contents</h2>
-    <ul>
-      <li><a href="#requirements">Requirements and scope</a></li>
-      <li><a href="#install">Install REIN</a></li>
-      <li><a href="#quickstart">Blueprint Quick Start</a></li>
-      <li><a href="#showcase">Showcase and controls</a></li>
-      <li><a href="#backends">Choose a movement backend</a></li>
-      <li><a href="#configure">Movement and animation setup</a></li>
-      <li><a href="#packaging">Packaging and migration</a></li>
-      <li><a href="#telemetry">Read performance telemetry</a></li>
-      <li><a href="#troubleshooting">Troubleshooting</a></li>
-      <li><a href="#support">Request support</a></li>
-    </ul>
-  </section>
+  <nav class="manual-nav" aria-label="REIN documentation"><a href="/documentation/rein/" aria-current="page">Start</a><a href="/documentation/rein/blueprint/">Blueprint workshop</a><a href="/documentation/rein/integration/">Integration</a><a href="/documentation/rein/actions/">Input &amp; actions</a><a href="/documentation/rein/backends/">Backend control</a><a href="/documentation/rein/tuning/">Tuning &amp; animation</a><a href="/documentation/rein/api/">API reference</a></nav>
+<section class="doc-section" aria-labelledby="developer-manual"><p class="doc-kicker">Choose your path</p><h2 id="developer-manual">Build your own game with REIN</h2><p>Choose the visual Blueprint workshop for a practical introduction, or jump to the topic you need.</p><div class="doc-card-grid"><a class="doc-card doc-card-feature" href="/documentation/rein/blueprint/"><span class="doc-kicker">Start here · 05 tutorials</span><h3>Blueprint workshop</h3><p>Actual Unreal Editor screenshots and PIE-tested examples for building with REIN, without writing C++.</p><span class="doc-arrow">Start learning ↗</span></a><a class="doc-card" href="/documentation/rein/integration/"><span class="doc-kicker">01 / Integration</span><h3>Project integration</h3><p>Choose a Character or Entity-Native Pawn, safely replace movement ownership and integrate into your own project.</p><span class="doc-arrow">Read chapter ↗</span></a><a class="doc-card" href="/documentation/rein/actions/"><span class="doc-kicker">02 / Input</span><h3>Input &amp; actions</h3><p>Connect Enhanced Input, call action APIs, use movement in abilities and AI, and respond to action state.</p><span class="doc-arrow">Read chapter ↗</span></a><a class="doc-card" href="/documentation/rein/backends/"><span class="doc-kicker">03 / Runtime</span><h3>Backend control</h3><p>Switch Character solvers, manage world-level population execution and inspect actual backend selection.</p><span class="doc-arrow">Read chapter ↗</span></a><a class="doc-card" href="/documentation/rein/tuning/"><span class="doc-kicker">04 / Presentation</span><h3>Tuning &amp; animation</h3><p>Create movement profiles, tune movement feel and use your own animation assets.</p><span class="doc-arrow">Read chapter ↗</span></a><a class="doc-card" href="/documentation/rein/api/"><span class="doc-kicker">05 / Reference</span><h3>API reference</h3><p>138 audited Blueprint-callable and pure function signatures across eight core classes.</p><span class="doc-arrow">Browse API ↗</span></a></div></section>
+  <details class="doc-jump" open><summary>On this page</summary><ul><li><a href="#requirements">Requirements and scope</a></li><li><a href="#install">Install REIN</a></li><li><a href="#quickstart">Blueprint Quick Start</a></li><li><a href="#showcase">Showcase and controls</a></li><li><a href="#backends">Choose a movement backend</a></li><li><a href="#configure">Movement and animation setup</a></li><li><a href="#packaging">Packaging and migration</a></li><li><a href="#telemetry">Read performance telemetry</a></li><li><a href="#troubleshooting">Troubleshooting</a></li><li><a href="#support">Request support</a></li></ul></details>
   <section class="doc-section" id="requirements">
     <h2>1. Requirements and scope</h2>
     <dl>

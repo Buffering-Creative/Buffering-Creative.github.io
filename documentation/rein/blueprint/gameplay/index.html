@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Combat &amp; AI | REIN Blueprint Workshop</title>
+  <meta name="description" content="Call REIN directly from custom events, abilities and AI gameplay logic.">
+  <meta name="theme-color" content="#0b0f16">
+  <link rel="canonical" href="https://buffering-creative.github.io/documentation/rein/blueprint/gameplay/">
+  <link rel="icon" href="/assets/favicon.png" type="image/png" sizes="48x48">
+  <link rel="stylesheet" href="/assets/site.css?v=rein-v1">
+  <link rel="stylesheet" href="/assets/rein-docs.css?v=workshop-v2">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="/" aria-label="Buffering Creative home"><img src="/assets/studio-mark.png" alt="" width="36" height="36"><span>Buffering<span> Creative</span></span></a>
+      <nav aria-label="Main navigation">
+        <a href="/#projects">Projects</a>
+        <a href="/documentation/" aria-current="page">Documentation</a>
+        <a href="/#support">Support</a>
+        <a href="/#about">About</a>
+      </nav>
+    </div>
+  </header>
+<main id="main" tabindex="-1"><article class="wrap section subpage manual-page"><div class="doc-breadcrumb" aria-label="Breadcrumb"><a href="/documentation/">Documentation</a><span class="sep">/</span><a href="/documentation/rein/">REIN</a><span class="sep">/</span><a href="/documentation/rein/blueprint/">Blueprint workshop</a><span class="sep">/</span><span aria-current="page">Call REIN from combat, skills or AI</span></div><p class="eyebrow">REIN / Blueprint workshop</p><h1>Call REIN from combat, skills or AI</h1><p class="lede">Call REIN directly from custom events, abilities and AI gameplay logic.</p><p class="status">UE 5.9.0 · Tested in Play In Editor · Blueprint-only</p><nav class="manual-nav" aria-label="REIN documentation"><a href="/documentation/rein/">Start</a><a href="/documentation/rein/blueprint/" aria-current="page">Blueprint workshop</a><a href="/documentation/rein/integration/">Integration</a><a href="/documentation/rein/actions/">Input &amp; actions</a><a href="/documentation/rein/backends/">Backend control</a><a href="/documentation/rein/tuning/">Tuning &amp; animation</a><a href="/documentation/rein/api/">API reference</a></nav><div class="doc-chapter-nav"><a href="/documentation/rein/blueprint/">All tutorials ↗</a><div class="chapter-meter" aria-hidden="true"><span class="active"></span><span class="active"></span><span class="active"></span><span class="active"></span><span class="active"></span></div><span class="chapter-count">CHAPTER 05 / 05</span></div><section class="doc-section" id="gameplay"><p>Movement actions are commands your gameplay can call. A key is only one possible caller. Use the same component reference in an ability Blueprint, AI task or damage/impact event.</p><ol><li>In the pawn Event Graph right-click → Add Custom Event. Name it <strong>ApplyCombatImpulse</strong>. Drag from Rein Entity and create <strong>Add Impulse</strong>. Connect the event to the execution input, Rein Entity to Target, and set Impulse to X=0, Y=0, Z=400; check Velocity Change. Branch on Return Value if the next gameplay effect depends on acceptance.</li><li>For testing, wire keyboard 5 Pressed to call ApplyCombatImpulse. In a real game invoke this event from your combat/ability logic (or obtain the target Pawn's Rein Entity component and call Add Impulse directly). Use a world-space vector appropriate to your gameplay.</li><li>For AI movement, use a valid Rein Entity component reference and submit desired world or camera-relative input; for skill mobility, call Request Dodge or Request Dash or Air Dash once. Keep attack hit detection and damage in the combat system. Do not give two movement solvers physical authority.</li></ol>
+<figure class="bp-figure"><a class="bp-image" href="../images/combat.png" target="_blank" rel="noopener" aria-label="Open full Unreal Editor screenshot: Custom ApplyCombatImpulse event wired to Add Impulse on Rein Entity with Z 400 and Velocity Change" style="--crop-ratio:540/240;--image-width:210.55555555555554%;--image-left:-82.4074074074074%;--image-top:-156.25%"><img src="../images/combat.png" width="1137" height="863" loading="lazy" alt="Custom ApplyCombatImpulse event wired to Add Impulse on Rein Entity with Z 400 and Velocity Change"></a><figcaption>Test event is reusable from a gameplay Blueprint. In PIE, positive Z velocity and height increase were observed. <a href="../images/combat.png" target="_blank" rel="noopener">Full capture ↗</a></figcaption></figure>
+<p>Requests can be rejected or altered by state, collision, cooldowns and action rules. Read Get Entity State after the simulation advances; a request is not a guaranteed completed move. Networked prediction and replication are outside the v0.2 single-player scope.</p>
+</section><nav class="doc-pagination" aria-label="Continue reading"><a href="/documentation/rein/blueprint/animation/"><small>← Previous</small><strong>Animation integration</strong></a><a href="/documentation/rein/blueprint/#verification"><small>Next →</small><strong>Verification results</strong></a></nav></article></main><footer class="footer">
+    <div class="wrap footer-inner">
+      <div><a class="brand" href="/" aria-label="Buffering Creative home"><img src="/assets/studio-mark.png" alt="" width="36" height="36"><span>Buffering<span> Creative</span></span></a><p>© 2026 Buffering Creative</p></div>
+      <nav aria-label="Studio links">
+        <a href="https://github.com/Buffering-Creative">GitHub</a>
+      <a href="https://www.youtube.com/@BufferingCreative">YouTube</a>
+      <a href="https://assetstore.unity.com/publishers/166942">Unity Asset Store</a>
+      <a href="https://www.fab.com/sellers/Buffering%20Creative">Fab Store</a>
+        <a href="/#support">Support</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
