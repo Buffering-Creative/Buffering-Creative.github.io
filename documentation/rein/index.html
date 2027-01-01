@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>REIN Documentation | Buffering Creative</title>
+  <meta name="description" content="Install REIN, try the Blueprint Quick Start, configure movement, understand execution backends, and troubleshoot your project.">
+  <meta name="theme-color" content="#0b0f16">
+  <link rel="canonical" href="https://buffering-creative.github.io/documentation/rein/">
+  <link rel="icon" href="/assets/favicon.png" type="image/png" sizes="48x48">
+  <link rel="stylesheet" href="/assets/site.css?v=rein-v1">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="/" aria-label="Buffering Creative home"><img src="/assets/studio-mark.png" alt="" width="36" height="36"><span>Buffering<span> Creative</span></span></a>
+      <nav aria-label="Main navigation">
+        <a href="/#projects">Projects</a>
+        <a href="/documentation/" aria-current="page">Documentation</a>
+        <a href="/#support">Support</a>
+        <a href="/#about">About</a>
+      </nav>
+    </div>
+  </header>
+<main id="main" tabindex="-1">
+<article class="wrap section subpage">
+  <p><a class="text-link" href="/documentation/">← Documentation</a> &nbsp; <a class="text-link" href="/rein/">REIN overview ↗</a></p>
+  <p class="eyebrow">REIN / User documentation</p>
+  <h1>Precision in Motion</h1>
+  <p class="lede">Start with responsive action movement in a standard Blueprint project. Choose an execution backend, tune movement profiles, and measure the right layer.</p>
+  <p class="status">v0.2 Beta · UE 5.9 / Win64 · Single player</p>
+  <p>These instructions describe the UE 5.9 candidate. Additional engine versions are not yet listed as supported. Check your downloaded package and release notes before installing.</p>
+  <section class="doc-section" aria-labelledby="contents">
+    <h2 id="contents">Contents</h2>
+    <ul>
+      <li><a href="#requirements">Requirements and scope</a></li>
+      <li><a href="#install">Install REIN</a></li>
+      <li><a href="#quickstart">Blueprint Quick Start</a></li>
+      <li><a href="#showcase">Showcase and controls</a></li>
+      <li><a href="#backends">Choose a movement backend</a></li>
+      <li><a href="#configure">Movement and animation setup</a></li>
+      <li><a href="#packaging">Packaging and migration</a></li>
+      <li><a href="#telemetry">Read performance telemetry</a></li>
+      <li><a href="#troubleshooting">Troubleshooting</a></li>
+      <li><a href="#support">Request support</a></li>
+    </ul>
+  </section>
+  <section class="doc-section" id="requirements">
+    <h2>1. Requirements and scope</h2>
+    <dl>
+      <div><dt>Engine and platform</dt><dd>Unreal Engine 5.9, Windows 64-bit.</dd></div>
+      <div><dt>Project type</dt><dd>Blueprint or C++ gameplay project. Source compilation and Shipping packaging can require the matching MSVC and Windows SDK toolchain.</dd></div>
+      <div><dt>Gameplay</dt><dd>Single-player movement. Networked prediction and replication are not supported in v0.2.</dd></div>
+      <div><dt>Included</dt><dd>REIN source modules, Showcase, editor Quick Start, example animation Blueprint and movement configuration. The optional host project's Epic mannequin, associated animation assets and template input assets are not bundled.</dd></div>
+    </dl>
+  </section>
+  <section class="doc-section" id="install">
+    <h2>2. Install REIN</h2>
+    <ol>
+      <li>Close the Unreal Editor. If using the source ZIP, extract the single <code>ReinMovement</code> folder into your project's <code>Plugins</code> directory. The descriptor must be at <code>Plugins/ReinMovement/ReinMovement.uplugin</code>. If installing a matching binary from Fab, follow the launcher plugin install workflow instead.</li>
+      <li>Open the project using the matching engine version. In <strong>Edit → Plugins</strong>, search for <strong>Rein Movement</strong>, enable it, and restart.</li>
+      <li>In the Content Browser, enable <strong>Show Plugin Content</strong>. Confirm that the REIN content folder appears.</li>
+    </ol>
+    <p>Do not install a precompiled binary built for another engine version. A source package may need compilation; this does not require rewriting your Blueprint gameplay in C++.</p>
+  </section>
+  <section class="doc-section" id="quickstart">
+    <h2>3. Blueprint Quick Start</h2>
+    <ol>
+      <li>Create a standard UE 5.9 Games → Third Person project using the Blueprint template.</li>
+      <li>Install and enable REIN. In the editor, choose <strong>Tools → REIN → Create REIN Third Person Example</strong>.</li>
+      <li>Review the confirmation. The tool duplicates the template level and sets up a REIN pawn and a level-specific GameMode, preserving existing project defaults.</li>
+      <li>Open <code>/Game/REIN/ThirdPersonExample/Lvl_ReinThirdPerson</code> and press Play.</li>
+      <li>Try the movement controls below. Select the placed pawn or its ReinEntity component to adjust its configuration, camera and animation.</li>
+    </ol>
+    <p>The generator expects the standard Third Person template dependencies and will preserve an existing generated destination. It is intended to run once per project. Back up your project before integrating REIN into an existing game.</p>
+  </section>
+  <section class="doc-section" id="showcase">
+    <h2>4. Showcase and controls</h2>
+    <p>Enable plugin content and open <strong>ReinMovement Content → Showcase → Maps → L_ReinShowcase</strong>. Press Play. Built-in fallback geometry allows the Showcase to run without a host mannequin.</p>
+    <dl>
+      <div><dt>WASD / mouse</dt><dd>Move and look.</dd></div>
+      <div><dt>Shift / Space</dt><dd>Sprint / jump or double jump.</dd></div>
+      <div><dt>Q, C or Ctrl / E</dt><dd>Dodge / ground dash or air dash.</dd></div>
+      <div><dt>F / R</dt><dd>Ground slam / reset.</dd></div>
+      <div><dt>4 / 5 / 6</dt><dd>Legacy CMC / Native REIN / Entity-Native player. Switching between Character and Entity-Native paths resets the player to the level start.</dd></div>
+      <div><dt>7 / B</dt><dd>Toggle Population Native for deck agents / classic RABA policy, independently of player path.</dd></div>
+      <div><dt>V / H</dt><dd>Toggle diagnostics / controls.</dd></div>
+    </dl>
+    <p>These are Showcase Entity-Native controls. Character-only stations, camera views, presets and VFX toggles may have different behavior.</p>
+  </section>
+  <section class="doc-section" id="backends">
+    <h2>5. Choose a movement backend</h2>
+    <dl>
+      <div><dt>Legacy CMC (default)</dt><dd>Start here when an existing project depends on Unreal's Character Movement Component. REIN action logic works with engine character movement.</dd></div>
+      <div><dt>Native REIN (experimental)</dt><dd>Native solver for supported Character actions. Unsupported cases may fall back to Legacy CMC; check the active backend in the HUD.</dd></div>
+      <div><dt>Population Native (experimental)</dt><dd>World-level execution for compatible Native REIN populations. Use for evaluation of dense groups; interaction and fallback behavior matter.</dd></div>
+      <div><dt>Entity-Native (experimental)</dt><dd>CMC-free REIN state and movement with physics/presentation proxies. Use the Quick Start or an APawn with UReinEntityComponent. Not a drop-in replacement for all ACharacter semantics.</dd></div>
+    </dl>
+    <p>Exactly one movement authority should drive each entity. Do not run stock character movement and Entity-Native movement against the same pawn's physical state.</p>
+    <p><a href="/rein/#architecture">Read the architecture overview</a> for the responsibilities of RHTA, RTEP, RACC and RABA.</p>
+  </section>
+  <section class="doc-section" id="configure">
+    <h2>6. Movement and animation setup</h2>
+    <p>Use a movement configuration DataAsset to tune speed, acceleration, sprint, jump, dodge, dash, cooldowns, cancellation rules and momentum recovery. Start with the included Action Third Person example before adapting your own pawn. Adjust one group of parameters at a time and test on slopes, steps and ledge transitions.</p>
+    <p>For animation, the example imports REIN-authored <code>ABP_ReinEntityManny</code> and <code>DA_ReinMovement_ActionThirdPerson</code> into <code>/Game/ThirdPerson/ReinEntity</code>. The template provides Manny, its skeleton, locomotion animations and Enhanced Input assets. A custom skeleton requires its own animation integration or retargeting. The runtime publishes movement state; it does not automatically generate animations for a custom character.</p>
+    <p>For C++ or custom pawn integration, use <code>AReinEntityPawn</code> or <code>UReinEntityComponent</code> on an <code>APawn</code> without stock CMC for Entity-Native evaluation. Use <code>UReinEntityAnimAdapter</code> where appropriate and inspect the headers shipped with your exact package for the API signatures.</p>
+  </section>
+  <section class="doc-section" id="packaging">
+    <h2>7. Packaging and migration</h2>
+    <ol>
+      <li>Back up the original project and preserve its default GameMode, maps and input configuration until migration succeeds.</li>
+      <li>Test in the editor, then package a Win64 Development or Shipping build using the compatible C++ toolchain.</li>
+      <li>For the example, include its generated map in the cook list and choose it as Game Default Map only if desired. For the Showcase, use <code>/ReinMovement/Showcase/Maps/L_ReinShowcase</code>.</li>
+      <li>Launch the packaged executable outside the editor and test movement and startup.</li>
+    </ol>
+    <p>Keep a separate copy before updating the engine or plugin. Compiled binaries and newer-version binary assets are not interchangeable with older engine versions.</p>
+  </section>
+  <section class="doc-section" id="telemetry">
+    <h2>8. Read performance telemetry</h2>
+    <dl>
+      <div><dt>P50 / P95 / P99</dt><dd>Percentiles of measured movement pipeline samples; P99 describes the threshold below which roughly 99% of samples fall.</dd></div>
+      <div><dt>Window maximum / session maximum</dt><dd>The largest sample within the current rolling window / since reset. Session maximum preserves spikes rather than concealing them.</dd></div>
+      <div><dt>Engine frame time / FPS</dt><dd>Total engine frame performance, not the same as REIN pipeline CPU cost.</dd></div>
+    </dl>
+    <p>1,000 microseconds = 1 millisecond. Reset telemetry before a comparison, keep the same workload and sample count, and report the selected backend, engine version, hardware, frame rate and sample age. Pipeline CPU latency is not input-to-display latency. Historical headless benchmarks are not guarantees for every scene, device or frame.</p>
+    <p><a href="/rein/#measurements-title">See scoped historical benchmark results</a>.</p>
+  </section>
+  <section class="doc-section" id="troubleshooting">
+    <h2>9. Troubleshooting</h2>
+    <dl>
+      <div><dt>Plugin missing</dt><dd>Confirm the descriptor path, matching UE version, and enablement. Restart the editor. If building from source, confirm MSVC and Windows SDK requirements.</dd></div>
+      <div><dt>Quick Start is missing or reports dependencies</dt><dd>Use a standard Third Person Blueprint template with its default level, mannequin, animations and Enhanced Input assets. Do not overwrite custom template packages to force the generator to run.</dd></div>
+      <div><dt>Showcase map is missing</dt><dd>Enable Show Plugin Content; verify you installed the full package. Do not move or rename binary packages manually.</dd></div>
+      <div><dt>Dash or jump looks stiff</dt><dd>Check actual engine FPS, animation playback and movement profile separately. Compare low and high frame rates; establish whether the issue is movement simulation or presentation.</dd></div>
+      <div><dt>Frame rate is low despite small REIN CPU time</dt><dd>Use Unreal's stat unit to compare Game, Draw and GPU timings. Rendering, editor overhead, animation and other gameplay can dominate frame time.</dd></div>
+      <div><dt>Multiplayer movement is not synchronized</dt><dd>Replication and prediction are out of scope for this Beta. Do not treat single-player tests as network validation.</dd></div>
+    </dl>
+  </section>
+  <section class="doc-section" id="support">
+    <h2>10. Request support</h2>
+    <p>Use the <a href="/#support">official Buffering Creative support contact</a>. Include enough information for a reproducible case:</p>
+    <ul>
+      <li>REIN release, exact Unreal Engine version, operating system and target platform.</li>
+      <li>Blueprint or C++ project; selected backend; editor or packaged build.</li>
+      <li>Steps to reproduce, expected result, actual result and whether it occurs in a clean Third Person project or the Showcase.</li>
+      <li>Relevant error text, a short recording, or scoped profiler results (if applicable).</li>
+    </ul>
+    <p>Remove authentication tokens, private paths, customer data and proprietary source from logs before sharing. Do not post paid plugin source or package archives in public channels.</p>
+    <p><a class="text-link" href="/rein/">Return to REIN overview ↗</a></p>
+  </section>
+</article>
+</main>
+<footer class="footer">
+    <div class="wrap footer-inner">
+      <div><a class="brand" href="/" aria-label="Buffering Creative home"><img src="/assets/studio-mark.png" alt="" width="36" height="36"><span>Buffering<span> Creative</span></span></a><p>© 2026 Buffering Creative</p></div>
+      <nav aria-label="Studio links">
+        <a href="https://github.com/Buffering-Creative">GitHub</a>
+      <a href="https://www.youtube.com/@BufferingCreative">YouTube</a>
+      <a href="https://assetstore.unity.com/publishers/166942">Unity Asset Store</a>
+      <a href="https://www.fab.com/sellers/Buffering%20Creative">Fab Store</a>
+        <a href="/#support">Support</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
