@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>C++ developer manual | REIN Documentation</title>
+  <meta name="description" content="Native integration, actions, population management and runtime backend control. No Blueprint graphs required.">
+  <meta name="theme-color" content="#0b0f16">
+  <link rel="canonical" href="https://buffering-creative.github.io/documentation/rein/cpp/">
+  <link rel="icon" href="/assets/favicon.png" type="image/png" sizes="48x48">
+  <link rel="stylesheet" href="/assets/site.css?v=rein-v1">
+  <link rel="stylesheet" href="/assets/rein-docs.css?v=workshop-v2">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="/" aria-label="Buffering Creative home"><img src="/assets/studio-mark.png" alt="" width="36" height="36"><span>Buffering<span> Creative</span></span></a>
+      <nav aria-label="Main navigation">
+        <a href="/#projects">Projects</a>
+        <a href="/documentation/" aria-current="page">Documentation</a>
+        <a href="/#support">Support</a>
+        <a href="/#about">About</a>
+      </nav>
+    </div>
+  </header>
+<main id="main" tabindex="-1"><article class="wrap section subpage manual-page"><div class="doc-breadcrumb"><a href="/documentation/">Documentation</a><span class="sep">/</span><a href="/documentation/rein/">REIN</a><span class="sep">/</span><span aria-current="page">C++ developer manual</span></div><p class="eyebrow">REIN / C++ manual</p><h1>C++ developer manual</h1><p class="lede">Native integration, actions, population management and runtime backend control. No Blueprint graphs required.</p><p class="status">C++ · v0.2 Beta · Source-checked examples; compile in your game</p><nav class="manual-nav" aria-label="REIN documentation"><a href="/documentation/rein/">Start</a><a href="/documentation/rein/blueprint/">Blueprint</a><a href="/documentation/rein/cpp/" aria-current="page">C++</a><a href="/documentation/rein/config/">Config reference</a><a href="/documentation/rein/diagnostics/">Diagnostics</a><a href="/documentation/rein/shipping/">Shipping</a><a href="/documentation/rein/api/">API reference</a></nav><div class="doc-card-grid"><a class="doc-card" href="/documentation/rein/cpp/#integration"><span class="doc-kicker">01</span><h3>Integration</h3><p>Module dependency and single movement authority.</p><span class="doc-arrow">Read guide ↗</span></a><a class="doc-card" href="/documentation/rein/cpp/#configuration"><span class="doc-kicker">02</span><h3>Configuration</h3><p>Set a profile and understand registration.</p><span class="doc-arrow">Read guide ↗</span></a><a class="doc-card" href="/documentation/rein/cpp/#action"><span class="doc-kicker">03</span><h3>Gameplay actions</h3><p>Call movement from ability code.</p><span class="doc-arrow">Read guide ↗</span></a><a class="doc-card" href="/documentation/rein/cpp/#population"><span class="doc-kicker">04</span><h3>Population</h3><p>Spawn, drive and clean up entity handles.</p><span class="doc-arrow">Read guide ↗</span></a><a class="doc-card" href="/documentation/rein/cpp/#backends"><span class="doc-kicker">05</span><h3>Backend selection</h3><p>Switch solvers and inspect actual execution.</p><span class="doc-arrow">Read guide ↗</span></a></div><section class="doc-section" id="integration"><h2>1. C++ Character integration</h2><p>Reference <code>ReinMovement</code> in your game module's Build.cs (PublicDependencyModuleNames if game public headers expose REIN types; otherwise PrivateDependencyModuleNames is sufficient). Include <code>EnhancedInput</code> if your own code uses it.</p><pre><code>// In your existing game module's Build.cs:
+PrivateDependencyModuleNames.AddRange(new string[] { "ReinMovement" });</code></pre><p>For an existing C++ Character, where reparenting to <code>AReinCharacter</code> is not appropriate, substitute its default CMC at construction with the same Unreal pattern used by REIN itself. Do not add a second movement component.</p><pre><code>#include "ReinCharacterMovementComponent.h"
+
+// Your ACharacter subclass constructor:
+AMyCharacter::AMyCharacter(const FObjectInitializer&amp; ObjectInitializer)
+    : Super(ObjectInitializer.SetDefaultSubobjectClass&lt;
+        UReinCharacterMovementComponent&gt;(ACharacter::CharacterMovementComponentName))
+{
+    // Existing camera and gameplay setup belongs here.
+}
+
+// In your character's gameplay code:
+if (auto* Move = Cast&lt;UReinCharacterMovementComponent&gt;(GetCharacterMovement()))
+{
+    Move-&gt;SetSprintRequested(true);
+    Move-&gt;RequestDodge(GetActorForwardVector());
+}</code></pre><p>For an Entity-Native subclass, use <code>AReinEntityPawn</code> and its <code>ReinEntity</code> property, or create one <code>UReinEntityComponent</code> on your own APawn. Do not use the Character-based API on an Entity-Native pawn.</p><p>Declare your constructor in the header with the same ObjectInitializer signature and adapt the class name. This is a construction-time substitution. Trying to fix a default subobject after BeginPlay is considerably less elegant. Existing animation, camera, GAS, and custom movement calls need regression testing.</p></section><section class="doc-section" id="configuration"><h2>2. Configure the movement</h2><p>Use an existing data asset of type <code>UReinMovementConfig</code>. Include <code>ReinMovementConfig.h</code>. Character component exposes <code>SetMovementConfig</code>; Entity registration takes <code>FReinEntitySpawnParams::MovementConfig</code>. In a custom Pawn set the component's EntityParams before it auto-registers. Keep registration, owner lifetime and profile changes explicit.</p><pre><code>// Character: Profile is your loaded UReinMovementConfig asset.
+if (Move &amp;&amp; Profile)
+    Move-&gt;SetMovementConfig(Profile);
+
+// Entity: set this before SpawnReinEntity / registration.
+FReinEntitySpawnParams Params;
+Params.MovementConfig = Profile;
+Params.InitialPosition = SpawnLocation;</code></pre><p>Check <a href="/documentation/rein/config/">the 68 config properties</a> for units/defaults and path-specific behavior. Do not mutate a shared data asset per-agent to implement a temporary buff; profile data and runtime state are different things.</p></section><section class="doc-section" id="action"><h2>3. Gameplay actions from code</h2><pre><code>#include "NativeBackend/ReinEntityComponent.h"
+
+// On ability input:
+void RequestMobilitySkill(UReinEntityComponent* Movement, const FVector&amp; Direction)
+{
+    if (Movement &amp;&amp; Movement-&gt;GetEntityState().bValid)
+        Movement-&gt;RequestDashOrAirDash(Direction);
+}
+
+// When a gameplay effect applies an impulse:
+bool ApplyKnockback(UReinEntityComponent* Movement, const FVector&amp; DeltaVelocity)
+{
+    return Movement &amp;&amp; Movement-&gt;AddImpulse(DeltaVelocity, true);
+}
+
+// On respawn/teleport, update REIN authority:
+bool TeleportToCheckpoint(UReinEntityComponent* Movement, const FVector&amp; Location,
+                          const FRotator&amp; Rotation)
+{
+    return Movement &amp;&amp; Movement-&gt;Teleport(Location, Rotation);
+}</code></pre><p>Use an owned component reference. For one-shot requests, call once per input edge. Read state after simulation rather than assuming a request committed. Entity component request methods return void; handle-library request bools indicate submission, not an end-of-action event. On Entity State Updated compare flags and generations; on Character read the movement state and use the movement events, including <code>IsInvulnerable</code> in your own damage decision. The Entity state view does not provide the same invulnerability flag. Your combat system owns damage.</p><p>Character same-frame scheduling: bind a ReinInputPhaseComponent to the movement component using BindToMovementComponent, then use OnReinNativeInputPhase for eligible simulation intent exactly once. Check IsBoundSameFrame and Unbind during teardown. This is input scheduling, not a display latency guarantee.</p></section><section class="doc-section" id="population"><h2>4. Native Entity population</h2><p>In a world-owned manager, enable Entity-Native once and reserve before spawning; then keep the handles in an owned array. For a simple group of eight:</p><pre><code>UReinEntityBlueprintLibrary::SetEntityNativeEnabled(Context, true);
+UReinEntityBlueprintLibrary::ReserveEntityPopulation(Context, 8);
+// Now call CreateAgent for each desired spawn point.</code></pre><pre><code>#include "NativeBackend/ReinEntityBlueprintLibrary.h"
+
+int32 CreateAgent(UObject* Context, const FVector&amp; Location)
+{
+    UReinEntityBlueprintLibrary::SetEntityNativeEnabled(Context, true);
+    FReinEntitySpawnParams Params;
+    Params.InitialPosition = Location;
+    Params.ProxyMode = EReinBPEntityProxyMode::BatchedInstanced;
+    Params.bIsCritical = false;
+    return UReinEntityBlueprintLibrary::SpawnReinEntity(Context, Params);
+}
+
+void DriveAgent(UObject* Context, int32 Handle, FVector2D Direction)
+{
+    if (Handle == INDEX_NONE) return;
+    UReinEntityBlueprintLibrary::SetReinEntityInput(Context, Handle, Direction, false);
+}
+
+void DespawnAgent(UObject* Context, int32&amp; Handle)
+{
+    if (Handle != INDEX_NONE)
+    {
+        UReinEntityBlueprintLibrary::DestroyReinEntity(Context, Handle);
+        Handle = INDEX_NONE;
+    }
+}</code></pre><p>The helper's enable call is redundant if the coordinator already enabled it; keep world-level setup outside the spawn loop in production. After registration, validate handle and state. Drive the entity by desired normalized XY direction, not raw target coordinates. Stop with zero input. At EndPlay, destroy each owned handle, then clear the array. Do not shut down the shared world backend for entities you do not own. The world telemetry function accepts a world context and output struct, not an individual handle.</p></section><section class="doc-section" id="backends"><h2>5. Character solver and RABA selection</h2><pre><code>#include "ReinCharacterMovementComponent.h"
+
+void SelectNativeSolver(UReinCharacterMovementComponent* Movement, bool bUseNative)
+{
+    if (!Movement) return;
+    Movement-&gt;SetMovementBackend(bUseNative
+        ? EReinMovementBackend::NativeREIN
+        : EReinMovementBackend::LegacyCMC);
+}
+
+bool NativeActuallyActive(const UReinCharacterMovementComponent* Movement)
+{
+    return Movement &amp;&amp;
+        Movement-&gt;GetActiveMovementBackend() == EReinMovementBackend::NativeREIN;
+}</code></pre><p>Check requested versus actual movement backend. If the native path is unavailable, diagnostics may explain a fallback. For Population Native (Character components, not Entity-Native handles), centralize registration in one coordinator:</p><pre><code>#include "Engine/World.h"
+#include "ReinRABASubsystem.h"
+#include "ReinCharacterMovementComponent.h"
+#include "RABA/ReinRABATypes.h"
+
+void ConfigurePopulation(UWorld* World,
+                         const TArray&lt;UReinCharacterMovementComponent*&gt;&amp; Members,
+                         TArray&lt;int32&gt;&amp; OutHandles)
+{
+    if (!World) return;
+    UReinRABASubsystem* Pop = World-&gt;GetSubsystem&lt;UReinRABASubsystem&gt;();
+    if (!Pop) return;
+
+    // Call once before any member registration.
+    Pop-&gt;SetGlobalPolicy(static_cast&lt;uint8&gt;(rein::raba::EExecutionPolicy::Batched));
+    Pop-&gt;SetUsePersistentSoA(true);
+    Pop-&gt;ReservePopulation(Members.Num());
+    Pop-&gt;SetPopulationNativeExecutionEnabled(true);
+
+    for (UReinCharacterMovementComponent* Move : Members)
+    {
+        if (!Move) continue;
+        Move-&gt;SetMovementBackend(EReinMovementBackend::NativeREIN);
+        OutHandles.Add(Pop-&gt;RegisterMovementComponent(Move, false));
+    }
+}</code></pre><p>During teardown coordinate disabling Population Native and unregistering only the registered components. Never manually tick a managed world and also leave automatic tick enabled. Reserve before registration. Query GetSupportedBackends, GetBackendInfo and GetEffectiveStrategyName before assuming vectorization. See <a href="/documentation/rein/diagnostics/">diagnostics</a> for the selector hierarchy and units.</p></section><section class="doc-section" id="verify"><h2>6. Verify before shipping</h2><p>These snippets are source-checked starting points, not a separately compiled complete game module or a guarantee for your game's build. Use your project's includes, ownership, input and animation code, then build Development Editor and Shipping for the exact engine version. <a href="/documentation/rein/shipping/">Follow the release checklist</a>.</p></section><p>Need a hand? <a href="/documentation/rein/api/">Exact API signatures</a> · <a href="https://discord.gg/khpXdGnu2a">Discord support</a></p></article></main><footer class="footer">
+    <div class="wrap footer-inner">
+      <div><a class="brand" href="/" aria-label="Buffering Creative home"><img src="/assets/studio-mark.png" alt="" width="36" height="36"><span>Buffering<span> Creative</span></span></a><p>© 2026 Buffering Creative</p></div>
+      <nav aria-label="Studio links">
+        <a href="https://github.com/Buffering-Creative">GitHub</a>
+      <a href="https://www.youtube.com/@BufferingCreative">YouTube</a>
+      <a href="https://assetstore.unity.com/publishers/166942">Unity Asset Store</a>
+      <a href="https://www.fab.com/sellers/Buffering%20Creative">Fab Store</a>
+        <a href="/#support">Support</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

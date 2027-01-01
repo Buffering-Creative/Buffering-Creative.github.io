@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Production &amp; Shipping checklist | REIN Documentation</title>
+  <meta name="description" content="Prove REIN in your actual game, not merely in the sample map.">
+  <meta name="theme-color" content="#0b0f16">
+  <link rel="canonical" href="https://buffering-creative.github.io/documentation/rein/shipping/">
+  <link rel="icon" href="/assets/favicon.png" type="image/png" sizes="48x48">
+  <link rel="stylesheet" href="/assets/site.css?v=rein-v1">
+  <link rel="stylesheet" href="/assets/rein-docs.css?v=workshop-v2">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="/" aria-label="Buffering Creative home"><img src="/assets/studio-mark.png" alt="" width="36" height="36"><span>Buffering<span> Creative</span></span></a>
+      <nav aria-label="Main navigation">
+        <a href="/#projects">Projects</a>
+        <a href="/documentation/" aria-current="page">Documentation</a>
+        <a href="/#support">Support</a>
+        <a href="/#about">About</a>
+      </nav>
+    </div>
+  </header>
+<main id="main" tabindex="-1"><article class="wrap section subpage manual-page"><div class="doc-breadcrumb"><a href="/documentation/">Documentation</a><span class="sep">/</span><a href="/documentation/rein/">REIN</a><span class="sep">/</span><span aria-current="page">Production &amp; Shipping checklist</span></div><p class="eyebrow">REIN / Shared reference</p><h1>Production &amp; Shipping checklist</h1><p class="lede">Prove REIN in your actual game, not merely in the sample map.</p><p class="status">v0.2 Beta · UE 5.6 / 5.8 / 5.9 Win64 · Single-player</p><nav class="manual-nav" aria-label="REIN documentation"><a href="/documentation/rein/">Start</a><a href="/documentation/rein/blueprint/">Blueprint</a><a href="/documentation/rein/cpp/">C++</a><a href="/documentation/rein/config/">Config reference</a><a href="/documentation/rein/diagnostics/">Diagnostics</a><a href="/documentation/rein/shipping/" aria-current="page">Shipping</a><a href="/documentation/rein/api/">API reference</a></nav><section class="doc-section" id="project"><h2>1. Integrate safely</h2><ul><li>Use the package for your exact supported UE minor version (5.6, 5.8 or 5.9; 5.7 is not advertised). Win64 is the stated platform. Multiplayer replication, prediction and reconciliation are not provided by this release.</li><li>Enable the plugin in Edit → Plugins, restart. Keep a project backup, avoid mixing binaries and assets from different engine versions; assets saved by a newer editor may not open in older ones.</li><li>Use exactly one physical movement authority. Assign your own mesh, skeleton, animation and input map. Epic mannequins used by examples come from your own host template, not the plugin distribution.</li><li>Open your actual starting map, check GameMode and pawn class, confirm possession and valid entity handle where appropriate.</li></ul></section><section class="doc-section" id="game"><h2>2. Functional acceptance</h2><div class="manual-table"><table><thead><tr><th>Test</th><th>What a pass looks like</th></tr></thead><tbody><tr><td>Movement &amp; input</td><td>Move/look work, sprint releases, zero input stops movement, no duplicate bindings.</td></tr><tr><td>Actions</td><td>Dodge, jump/double jump, dash/air dash and ground slam honor eligibility; cooldowns and release work.</td></tr><tr><td>Collision</td><td>Walls, slopes, steps and ledges behave acceptably; no repeated penetration or transform fighting.</td></tr><tr><td>Animation / VFX</td><td>Correct host mesh, no missing materials, state follows physical velocity, event triggered once, no root-motion double displacement.</td></tr><tr><td>Lifecycle</td><td>After respawn / level reload the correct new entity registers; old handles no longer valid, no leftover population or duplicate manager.</td></tr><tr><td>Performance</td><td>Check actual backend and frame time on representative hardware, low and high FPS; no misleading comparison of core CPU with entire game frame.</td></tr></tbody></table></div></section><section class="doc-section" id="package"><h2>3. Build and launch</h2><ol><li>Save your project and fix actual Blueprint compile errors, missing asset references and relevant runtime errors. Review warnings individually instead of hiding them.</li><li>Set Project Settings → Maps &amp; Modes: Game Default Map and Default GameMode. Include your game maps in Packaging settings or your cook configuration.</li><li>Package a Win64 Development build first, launch the executable outside the editor, inspect its log and rerun the functional checklist. Then package Shipping and launch on the intended machine. Keep the output and logs for the exact build tested.</li><li>Test on a clean compatible installation. Repeat after changing engine minor version or modifying movement, input or content. A green Blueprint compile is not a Shipping build. The executable gets the last word.</li></ol></section><section class="doc-section" id="fix"><h2>4. If something goes wrong</h2><div class="manual-table"><table><thead><tr><th>Symptom</th><th>Check first</th></tr></thead><tbody><tr><td>Pawn won't move</td><td>Possession, mapping context, input zero/clear, component/handle validity, active movement authority.</td></tr><tr><td>Capsule instead of character</td><td>Assign the host mesh and compatible animation class; the template mannequin is optional.</td></tr><tr><td>Action appears ignored</td><td>Current movement state, grounded/airborne conditions, cooldown and cancel eligibility. Inspect state after simulation.</td></tr><tr><td>Duplicate actors / crash on population change</td><td>Registration lifetime and ownership, reserve before register, avoid manual plus auto tick, clear owned handles on EndPlay.</td></tr><tr><td>Backend does not switch</td><td>Requested versus active solver; supported backend, status and fallback reason.</td></tr><tr><td>Missing plugin / cannot load a map</td><td>Matching engine minor package, clean rebuild, cook logs and asset versions. Do not copy incompatible newer assets into an older editor.</td></tr><tr><td>Low FPS with small movement CPU time</td><td>Measure graphics, animation, collision, overall frame time separately. See <a href="/documentation/rein/diagnostics/">telemetry</a>.</td></tr></tbody></table></div><p>When reporting an issue, give the engine version, REIN version, actual backend, exact reproduction steps, expected/observed behavior and a relevant log excerpt. Redact private paths and project information you do not intend to share.</p></section><p>Need a hand? <a href="/documentation/rein/api/">Exact API signatures</a> · <a href="https://discord.gg/khpXdGnu2a">Discord support</a></p></article></main><footer class="footer">
+    <div class="wrap footer-inner">
+      <div><a class="brand" href="/" aria-label="Buffering Creative home"><img src="/assets/studio-mark.png" alt="" width="36" height="36"><span>Buffering<span> Creative</span></span></a><p>© 2026 Buffering Creative</p></div>
+      <nav aria-label="Studio links">
+        <a href="https://github.com/Buffering-Creative">GitHub</a>
+      <a href="https://www.youtube.com/@BufferingCreative">YouTube</a>
+      <a href="https://assetstore.unity.com/publishers/166942">Unity Asset Store</a>
+      <a href="https://www.fab.com/sellers/Buffering%20Creative">Fab Store</a>
+        <a href="/#support">Support</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

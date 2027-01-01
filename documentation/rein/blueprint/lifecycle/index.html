@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Action lifecycle | REIN Documentation</title>
+  <meta name="description" content="Make your combat, animation and VFX respond to what actually happened, not what you hoped would happen.">
+  <meta name="theme-color" content="#0b0f16">
+  <link rel="canonical" href="https://buffering-creative.github.io/documentation/rein/blueprint/lifecycle/">
+  <link rel="icon" href="/assets/favicon.png" type="image/png" sizes="48x48">
+  <link rel="stylesheet" href="/assets/site.css?v=rein-v1">
+  <link rel="stylesheet" href="/assets/rein-docs.css?v=workshop-v2">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="/" aria-label="Buffering Creative home"><img src="/assets/studio-mark.png" alt="" width="36" height="36"><span>Buffering<span> Creative</span></span></a>
+      <nav aria-label="Main navigation">
+        <a href="/#projects">Projects</a>
+        <a href="/documentation/" aria-current="page">Documentation</a>
+        <a href="/#support">Support</a>
+        <a href="/#about">About</a>
+      </nav>
+    </div>
+  </header>
+<main id="main" tabindex="-1"><article class="wrap section subpage manual-page"><div class="doc-breadcrumb"><a href="/documentation/">Documentation</a><span class="sep">/</span><a href="/documentation/rein/">REIN</a><span class="sep">/</span><span aria-current="page">Action lifecycle</span></div><p class="eyebrow">REIN / Blueprint workshop</p><h1>Action lifecycle</h1><p class="lede">Make your combat, animation and VFX respond to what actually happened, not what you hoped would happen.</p><p class="status">Blueprint-only · v0.2 Beta · Source-backed behavior</p><nav class="manual-nav" aria-label="REIN documentation"><a href="/documentation/rein/">Start</a><a href="/documentation/rein/blueprint/" aria-current="page">Blueprint</a><a href="/documentation/rein/cpp/">C++</a><a href="/documentation/rein/config/">Config reference</a><a href="/documentation/rein/diagnostics/">Diagnostics</a><a href="/documentation/rein/shipping/">Shipping</a><a href="/documentation/rein/api/">API reference</a></nav><section class="doc-section" id="flow"><h2>1. Request, resolve, observe</h2><p>A button press is an intent. A movement action can be accepted, buffered, rejected or cancelled by the current state. Do not spawn damage, consume a combo or play a dash effect just because a key was pressed.</p><ol><li>Character: call Get Rein Movement → Request Dodge / Request Dash / Request Jump. Character requests return a bool. Entity Pawn: use Get Rein Entity → Request Dodge / Request Dash Or Air Dash / Request Jump. Component request nodes do not return an action-completion bool.</li><li>On Entity State Updated, break the state struct, branch on Valid, compare movement/action flags against the prior sample. For Character use the movement state and movement events exposed by the component.</li><li>Start visuals on the rising edge (e.g. Is Dashing false → true); stop them on the falling edge. Cache previous flags after handling. A flag being true for 20 frames is not 20 new dashes. Your sound designer will thank you.</li><li>Use Action Normalized Time (0–1) for presentation progress and Action Generation / Lifecycle Generation when maintaining per-entity bookkeeping. Reset previous state on new entity/respawn.</li></ol></section><section class="doc-section" id="dodge"><h2>2. Dodge, cancel and chain</h2><div class="manual-table"><table><thead><tr><th>Base config</th><th>Meaning</th></tr></thead><tbody><tr><td>Duration 0.34 s</td><td>Nominal action length.</td></tr><tr><td>Cancel start 0.62</td><td>Configured cancel eligibility begins about 0.211 s into an uninterrupted default dodge.</td></tr><tr><td>Invulnerability 0.02–0.65</td><td>Configured fraction of the dodge, not a damage system.</td></tr><tr><td>Perfect window 0–0.35</td><td>Configured early window for perfect timing.</td></tr><tr><td>Cooldown 0.10 s; max chain 2; reset 0.45 s</td><td>Eligibility constraints; they are not permission to bypass the state machine.</td></tr></tbody></table></div><p>These are class defaults, not the three showcase presets. For Character combat, use <code>IsInvulnerable</code> when deciding damage in your own combat logic. Entity state does not expose an equivalent invulnerability flag in this release; implement and validate any Entity-specific damage rule separately. REIN does not own health, hit detection or damage.</p></section><section class="doc-section" id="air"><h2>3. Aerial combat and landing</h2><p>Wire jump and double jump to the same Request Jump entry point; eligibility depends on ground state and remaining jumps. Request Dash Or Air Dash chooses according to movement state; explicit air dash and ground slam requests are also available. Read Is Falling, Is Air Dashing, Is Ground Slamming and On Ground to sequence animation/VFX. Landing recovery can prevent immediate follow-up; do not reset flags manually to force an action.</p><p>To tune, start with one action in isolation. Change duration, velocity and recovery one at a time in the <a href="/documentation/rein/config/">config reference</a>. Then test a chain at several frame rates, slopes, wall collisions and ledges. See the <a href="/documentation/rein/blueprint/input/">input graphs</a> and <a href="/documentation/rein/blueprint/gameplay/">combat event example</a>.</p></section><p>Need a hand? <a href="/documentation/rein/api/">Exact API signatures</a> · <a href="https://discord.gg/khpXdGnu2a">Discord support</a></p></article></main><footer class="footer">
+    <div class="wrap footer-inner">
+      <div><a class="brand" href="/" aria-label="Buffering Creative home"><img src="/assets/studio-mark.png" alt="" width="36" height="36"><span>Buffering<span> Creative</span></span></a><p>© 2026 Buffering Creative</p></div>
+      <nav aria-label="Studio links">
+        <a href="https://github.com/Buffering-Creative">GitHub</a>
+      <a href="https://www.youtube.com/@BufferingCreative">YouTube</a>
+      <a href="https://assetstore.unity.com/publishers/166942">Unity Asset Store</a>
+      <a href="https://www.fab.com/sellers/Buffering%20Creative">Fab Store</a>
+        <a href="/#support">Support</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

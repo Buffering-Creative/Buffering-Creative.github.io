@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Population &amp; AI manager | REIN Documentation</title>
+  <meta name="description" content="Spawn and control native entities from an ordinary Blueprint Actor. No unnecessary pawn per background agent.">
+  <meta name="theme-color" content="#0b0f16">
+  <link rel="canonical" href="https://buffering-creative.github.io/documentation/rein/blueprint/population/">
+  <link rel="icon" href="/assets/favicon.png" type="image/png" sizes="48x48">
+  <link rel="stylesheet" href="/assets/site.css?v=rein-v1">
+  <link rel="stylesheet" href="/assets/rein-docs.css?v=workshop-v2">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="/" aria-label="Buffering Creative home"><img src="/assets/studio-mark.png" alt="" width="36" height="36"><span>Buffering<span> Creative</span></span></a>
+      <nav aria-label="Main navigation">
+        <a href="/#projects">Projects</a>
+        <a href="/documentation/" aria-current="page">Documentation</a>
+        <a href="/#support">Support</a>
+        <a href="/#about">About</a>
+      </nav>
+    </div>
+  </header>
+<main id="main" tabindex="-1"><article class="wrap section subpage manual-page"><div class="doc-breadcrumb"><a href="/documentation/">Documentation</a><span class="sep">/</span><a href="/documentation/rein/">REIN</a><span class="sep">/</span><span aria-current="page">Population &amp; AI manager</span></div><p class="eyebrow">REIN / Blueprint workshop</p><h1>Population &amp; AI manager</h1><p class="lede">Spawn and control native entities from an ordinary Blueprint Actor. No unnecessary pawn per background agent.</p><p class="status">Blueprint-only · v0.2 Beta · UE 5.9.0 PIE</p><nav class="manual-nav" aria-label="REIN documentation"><a href="/documentation/rein/">Start</a><a href="/documentation/rein/blueprint/" aria-current="page">Blueprint</a><a href="/documentation/rein/cpp/">C++</a><a href="/documentation/rein/config/">Config reference</a><a href="/documentation/rein/diagnostics/">Diagnostics</a><a href="/documentation/rein/shipping/">Shipping</a><a href="/documentation/rein/api/">API reference</a></nav><section class="doc-section" id="setup"><h2>1. Create the manager</h2><ol><li>Create a Blueprint Actor named <code>BP_ReinPopulationManager</code>. Add an Integer array called <code>EntityHandles</code>.</li><li>Event BeginPlay → Set Entity Native Enabled(true) → Reserve Entity Population(8). Enable and reserve once at the world coordinator, before the first registrations. Do not repeat this from every agent.</li><li>Add For Loop with First Index 0, Last Index 7. On Loop Body use Make Rein Entity Spawn Params. Set Initial Position to a clear world position; our test used (600, −700 + 200 × Index, 180) cm. Set Proxy Mode = Batched Instanced and Is Critical = false. Keep physics and other defaults initially.</li><li>Connect the spawn params to Spawn Rein Entity. Branch on Return Value != −1. On true, Add the handle to EntityHandles then Set Rein Entity Input, Handle = returned handle, Direction = (1,0), Sprint Held = false.</li></ol><p>Spawn returns a handle, not an Actor reference. The direction is world XY, not a destination. Use a suitable floor and change the spawn positions for your map. No need to spawn 256 entities the first time; eight are quite enough to reveal a missing wire.</p></section><section class="doc-section" id="drive"><h2>2. Drive actual AI behavior</h2><p>For each valid handle, Get Rein Entity State → Break state → use Position and Valid. Your AI calculates a desired heading from its target or path waypoint, normalizes the XY difference, then calls Set Rein Entity Input. When the agent arrives, send (0,0). Use Request Rein Entity Action with the appropriate enum and check its return, then observe the state for commitment. The manager is not a pathfinding system; navigation logic belongs to your game.</p><p>For heroes needing a unique mesh or animation adapter, choose individual presentation/proxy configuration instead. Batched Instanced is lightweight presentation, not a promise of full per-agent skeletal animation. Inspect Get Rein Entity Telemetry (world-level, no handle) for Active Entities; Get Rein Entity State accepts an individual handle.</p></section><section class="doc-section" id="cleanup"><h2>3. Despawn and clean up</h2><p>Create a Custom Event named <strong>ClearPopulation</strong>. For Each Loop over EntityHandles: Loop Body → Destroy Rein Entity(Array Element). Completed → Clear array. Call the event from EndPlay. Our test also bound key Nine and set Auto Receive Input Player 0 on the test Actor; input is not needed for a production manager.</p><figure class="bp-figure"><a href="/documentation/rein/blueprint/images/population-cleanup.png" target="_blank" rel="noopener"><img loading="lazy" style="width:100%;height:auto;border:1px solid #243747;border-radius:10px" src="/documentation/rein/blueprint/images/population-cleanup.png" alt="Actual UE graph using For Each Loop, Destroy Rein Entity, then clearing the handles array"></a><figcaption>Destroy handles first; clear the array after the loop. This graph was tested in PIE. · <a href="/documentation/rein/blueprint/images/population-cleanup.png" target="_blank" rel="noopener">Full capture ↗</a></figcaption></figure><p>Do not reserve capacity again while the population is live, and do not turn off a shared world subsystem while someone else owns live entities.</p><p><strong>Observed in UE 5.9 PIE:</strong> eight valid handles, eight moving visual instances, active entity count 8. After pressing Nine, no owned handles remained valid, array length 0 and active entity count 0. This is a small functional check, not a 256-agent benchmark.</p></section><p>Need a hand? <a href="/documentation/rein/api/">Exact API signatures</a> · <a href="https://discord.gg/khpXdGnu2a">Discord support</a></p></article></main><footer class="footer">
+    <div class="wrap footer-inner">
+      <div><a class="brand" href="/" aria-label="Buffering Creative home"><img src="/assets/studio-mark.png" alt="" width="36" height="36"><span>Buffering<span> Creative</span></span></a><p>© 2026 Buffering Creative</p></div>
+      <nav aria-label="Studio links">
+        <a href="https://github.com/Buffering-Creative">GitHub</a>
+      <a href="https://www.youtube.com/@BufferingCreative">YouTube</a>
+      <a href="https://assetstore.unity.com/publishers/166942">Unity Asset Store</a>
+      <a href="https://www.fab.com/sellers/Buffering%20Creative">Fab Store</a>
+        <a href="/#support">Support</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
